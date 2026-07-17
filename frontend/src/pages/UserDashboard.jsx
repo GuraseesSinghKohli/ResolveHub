@@ -1,0 +1,525 @@
+import React, { useState, useEffect } from 'react';
+import { toast } from 'react-toastify';
+import {
+  GraduationCap,
+  Plus,
+  Search,
+  Filter,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  Layers,
+  Sparkles,
+  FileText,
+  Building,
+  RefreshCw,
+} from 'lucide-react';
+import API from '../api/api.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { ComplaintCard, StatusBadge } from '../components/ComplaintCard.jsx';
+import { Button } from '../components/ui/Button.jsx';
+import { Badge } from '../components/ui/Badge.jsx';
+import { Card } from '../components/ui/Card.jsx';
+import { Modal } from '../components/ui/Modal.jsx';
+import { EmptyState } from '../components/ui/EmptyState.jsx';
+
+const CATEGORIES = [
+  'Hostel & Mess',
+  'Academics & Examination',
+  'Library & Study Spaces',
+  'Campus Facilities & Civil',
+  'IT Services & WiFi',
+  'Security & Transport',
+  'General Administration',
+];
+
+const UserDashboard = () => {
+  const { userInfo } = useAuth();
+  const [complaints, setComplaints] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showFormModal, setShowFormModal] = useState(false);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [category, setCategory] = useState(CATEGORIES[0]);
+  const [submitting, setSubmitting] = useState(false);
+  const [filter, setFilter] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [deleteModal, setDeleteModal] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const fetchComplaints = async () => {
+    setLoading(true);
+    try {
+      const { data } = await API.get('/complaints');
+      setComplaints(data);
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to load your complaints');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchComplaints();
+  }, []);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!title.trim() || !description.trim() || !category) {
+      toast.warning('Please fill in all required fields');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await API.post('/complaints', {
+        title: title.trim(),
+        description: description.trim(),
+        category,
+      });
+      toast.success('Grievance logged successfully! Administration notified.');
+      setTitle('');
+      setDescription('');
+      setCategory(CATEGORIES[0]);
+      setShowFormModal(false);
+      fetchComplaints();
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to log grievance');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const openDeleteModal = (complaintId, complaintTitle) => {
+    setDeleteModal({ id: complaintId, title: complaintTitle });
+  };
+
+  const handleDelete = async () => {
+    if (!deleteModal) return;
+    setDeleting(true);
+    try {
+      await API.delete(`/complaints/${deleteModal.id}`);
+      toast.success('Grievance report removed.');
+      setDeleteModal(null);
+      fetchComplaints();
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to delete grievance');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const filteredComplaints = complaints.filter((c) => {
+    const matchesFilter = filter === 'All' || c.status === filter;
+    const matchesSearch =
+      searchQuery.trim() === '' ||
+      c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      c.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      c.description.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesFilter && matchesSearch;
+  });
+
+  const stats = {
+    total: complaints.length,
+    pending: complaints.filter((c) => c.status === 'Pending').length,
+    progress: complaints.filter((c) => c.status === 'In Progress').length,
+    resolved: complaints.filter((c) => c.status === 'Resolved').length,
+  };
+
+  const resolutionRate =
+    stats.total > 0 ? Math.round((stats.resolved / stats.total) * 100) : 0;
+
+  return (
+    <div className="py-4 sm:py-6 space-y-6">
+      {/* 2-Column Vertical Dashboard Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        {/* Left Column: Vertical Sidebar / Control Center (Sticky) */}
+        <aside className="lg:col-span-4 xl:col-span-4 space-y-5 lg:sticky lg:top-20">
+          {/* User Profile & Quick Action Card */}
+          <div className="p-5 rounded-2xl bg-[var(--surface-card)] border border-[var(--border-color)] shadow-xs space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <h1 className="text-base font-bold text-[var(--text-primary)] truncate">
+                    {userInfo?.name}
+                  </h1>
+                  <Badge variant="primary" size="sm" dot>
+                    Student
+                  </Badge>
+                </div>
+                <p className="text-xs text-[var(--text-secondary)] truncate">
+                  GNDEC · Computer Science & Engineering
+                </p>
+                <p className="text-[11px] font-mono text-[var(--text-muted)] truncate">
+                  {userInfo?.email}
+                </p>
+              </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                aria-label="Refresh complaints"
+                className="p-2"
+                onClick={fetchComplaints}
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              </Button>
+            </div>
+
+            <Button
+              variant="primary"
+              size="md"
+              className="w-full justify-center shadow-xs"
+              leftIcon={<Plus className="w-4 h-4" />}
+              onClick={() => setShowFormModal(true)}
+            >
+              Submit New Grievance
+            </Button>
+          </div>
+
+          {/* Vertical KPI Metric Stack */}
+          <div className="p-5 rounded-2xl bg-[var(--surface-card)] border border-[var(--border-color)] shadow-xs space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-[var(--border-color)]">
+              <span className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider font-heading">
+                Grievance Overview
+              </span>
+              <span className="text-[11px] font-mono text-[var(--text-muted)]">
+                {stats.resolved}/{stats.total} Resolved
+              </span>
+            </div>
+
+            <div className="space-y-2.5">
+              {/* Total Logged */}
+              <div className="p-3 rounded-xl bg-[var(--surface-secondary)]/60 border border-[var(--border-color)] flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-[var(--surface-card)] text-[var(--text-primary)] flex items-center justify-center border border-[var(--border-color)] shadow-2xs">
+                    <Layers className="w-4 h-4 text-[var(--text-secondary)]" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-semibold text-[var(--text-primary)]">Total Logged</div>
+                    <div className="text-[10px] text-[var(--text-muted)]">All submitted cases</div>
+                  </div>
+                </div>
+                <span className="text-lg font-extrabold text-[var(--text-primary)] font-heading tabular-nums">
+                  {stats.total}
+                </span>
+              </div>
+
+              {/* Under Review */}
+              <div className="p-3 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-800/40 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-400 flex items-center justify-center shadow-2xs">
+                    <Clock className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-semibold text-amber-900 dark:text-amber-300">Under Review</div>
+                    <div className="text-[10px] text-amber-700/80 dark:text-amber-400/70">Awaiting admin review</div>
+                  </div>
+                </div>
+                <span className="text-lg font-extrabold text-amber-900 dark:text-amber-300 font-heading tabular-nums">
+                  {stats.pending}
+                </span>
+              </div>
+
+              {/* In Progress */}
+              <div className="p-3 rounded-xl bg-[#C4B5FD]/10 dark:bg-[#C4B5FD]/5 border border-[#C4B5FD]/30 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-[#C4B5FD]/20 text-[#6D28D9] dark:text-[#C4B5FD] flex items-center justify-center shadow-2xs">
+                    <AlertCircle className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-semibold text-[var(--text-primary)]">In Progress</div>
+                    <div className="text-[10px] text-[var(--text-muted)]">Active redressal</div>
+                  </div>
+                </div>
+                <span className="text-lg font-extrabold text-[var(--text-primary)] font-heading tabular-nums">
+                  {stats.progress}
+                </span>
+              </div>
+
+              {/* Resolved */}
+              <div className="p-3 rounded-xl bg-[#7CE3C3]/10 dark:bg-[#7CE3C3]/5 border border-[#7CE3C3]/30 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-[#7CE3C3]/20 text-[#0A5C43] dark:text-[#7CE3C3] flex items-center justify-center shadow-2xs">
+                    <CheckCircle2 className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-semibold text-[#0A5C43] dark:text-[#7CE3C3]">Resolved</div>
+                    <div className="text-[10px] text-[var(--text-muted)]">Confirmed & closed</div>
+                  </div>
+                </div>
+                <span className="text-lg font-extrabold text-[#0A5C43] dark:text-[#7CE3C3] font-heading tabular-nums">
+                  {stats.resolved}
+                </span>
+              </div>
+            </div>
+
+            {/* Resolution Progress Bar */}
+            {stats.total > 0 && (
+              <div className="pt-2">
+                <div className="flex items-center justify-between text-[11px] mb-1.5">
+                  <span className="text-[var(--text-secondary)] font-medium">Resolution Rate</span>
+                  <span className="font-mono font-bold text-[var(--text-primary)]">
+                    {resolutionRate}%
+                  </span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-[var(--surface-secondary)] overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-[#7CE3C3] transition-all duration-500"
+                    style={{ width: `${resolutionRate}%` }}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Vertical Status Navigation */}
+          <div className="p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--border-color)] shadow-xs space-y-2">
+            <span className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider font-heading px-1">
+              Filter by Status
+            </span>
+            <div className="space-y-1">
+              {[
+                { id: 'All', label: 'All Grievances', count: stats.total },
+                { id: 'Pending', label: 'Under Review', count: stats.pending },
+                { id: 'In Progress', label: 'In Progress', count: stats.progress },
+                { id: 'Resolved', label: 'Resolved', count: stats.resolved },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => setFilter(item.id)}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
+                    filter === item.id
+                      ? 'bg-[var(--action-primary)] text-[var(--text-primary)] font-bold shadow-xs'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <span
+                    className={`font-mono text-[10px] px-1.5 py-0.5 rounded-md ${
+                      filter === item.id
+                        ? 'bg-black/10 dark:bg-white/20'
+                        : 'bg-[var(--surface-secondary)] text-[var(--text-muted)]'
+                    }`}
+                  >
+                    {item.count}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </aside>
+
+        {/* Right Column: Main Grievance Feed Workspace */}
+        <main className="lg:col-span-8 xl:col-span-8 space-y-4">
+          {/* Search & Active Filters Bar */}
+          <div className="p-3 sm:p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--border-color)] shadow-xs space-y-3">
+            <div className="relative">
+              <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-3" />
+              <input
+                type="text"
+                placeholder="Search by title, category, description, or keyword..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 rounded-xl bg-[var(--surface-secondary)]/50 border border-[var(--border-color)] text-xs sm:text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--action-primary)] focus:ring-2 focus:ring-[var(--action-primary)]/20 transition"
+                aria-label="Search grievances"
+              />
+            </div>
+
+            {/* Active Filter Indicators */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[var(--text-secondary)]">
+              <div className="flex items-center gap-1.5">
+                <span>Showing:</span>
+                <span className="font-semibold text-[var(--text-primary)]">
+                  {filter === 'All' ? 'All Grievances' : filter === 'Pending' ? 'Under Review' : filter}
+                </span>
+                {searchQuery && (
+                  <>
+                    <span>matching</span>
+                    <span className="font-mono text-xs px-1.5 py-0.5 rounded bg-[var(--surface-secondary)] text-[var(--text-primary)]">
+                      "{searchQuery}"
+                    </span>
+                  </>
+                )}
+                <span className="text-[var(--text-muted)]">
+                  ({filteredComplaints.length} {filteredComplaints.length === 1 ? 'ticket' : 'tickets'})
+                </span>
+              </div>
+
+              {(filter !== 'All' || searchQuery) && (
+                <button
+                  onClick={() => {
+                    setFilter('All');
+                    setSearchQuery('');
+                  }}
+                  className="text-xs text-[var(--action-primary)] hover:underline font-medium cursor-pointer"
+                >
+                  Reset filters
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Grievances Feed List */}
+          <div className="space-y-4">
+            {loading ? (
+              <div className="space-y-3">
+                {[1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className="h-32 rounded-xl bg-[var(--surface-card)] border border-[var(--border-color)] animate-pulse"
+                  />
+                ))}
+              </div>
+            ) : filteredComplaints.length === 0 ? (
+              <EmptyState
+                icon={<FileText className="w-6 h-6 text-[var(--text-muted)]" />}
+                title={complaints.length === 0 ? 'No Grievances Filed Yet' : 'No Matching Grievances'}
+                description={
+                  complaints.length === 0
+                    ? 'Whenever you encounter facility, hostel, or academic issues on campus, file a grievance here for swift resolution.'
+                    : 'Try clearing your search query or switching the status filter.'
+                }
+                action={
+                  complaints.length === 0 && (
+                    <Button
+                      variant="primary"
+                      size="md"
+                      leftIcon={<Plus className="w-4 h-4" />}
+                      onClick={() => setShowFormModal(true)}
+                    >
+                      Submit Your First Grievance
+                    </Button>
+                  )
+                }
+              />
+            ) : (
+              <div className="grid grid-cols-1 gap-4">
+                {filteredComplaints.map((item) => (
+                  <ComplaintCard
+                    key={item._id}
+                    complaint={item}
+                    isAdmin={false}
+                    onDelete={openDeleteModal}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </main>
+      </div>
+
+      {/* New Grievance Modal */}
+      <Modal
+        isOpen={showFormModal}
+        onClose={() => setShowFormModal(false)}
+        title="Submit Campus Grievance"
+        description="Provide details below to route your issue directly to the concerned department."
+        maxWidth="max-w-xl"
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-[var(--text-primary)]">
+              Grievance Title
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. Broken study table in Hostel 1, Room 204"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-secondary)]/50 border border-[var(--border-color)] text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--action-primary)] focus:ring-1 focus:ring-[var(--action-primary)] transition"
+              required
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-[var(--text-primary)]">
+              Campus Category
+            </label>
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-secondary)]/50 border border-[var(--border-color)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--action-primary)] focus:ring-1 focus:ring-[var(--action-primary)] transition cursor-pointer"
+            >
+              {CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-[var(--text-primary)]">
+              Detailed Description & Location
+            </label>
+            <textarea
+              rows={4}
+              placeholder="Please explain the issue, exact block/room location, and how long it has been persisting..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-secondary)]/50 border border-[var(--border-color)] text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--action-primary)] focus:ring-1 focus:ring-[var(--action-primary)] transition resize-none"
+              required
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-color)]">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setShowFormModal(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              isLoading={submitting}
+              loadingText="Submitting..."
+            >
+              Submit Grievance
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Delete Confirmation Modal */}
+      <Modal
+        isOpen={!!deleteModal}
+        onClose={() => setDeleteModal(null)}
+        title="Confirm Deletion"
+        description="Are you sure you want to withdraw this grievance?"
+        maxWidth="max-w-md"
+      >
+        <div className="space-y-4">
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+            Grievance:{' '}
+            <span className="font-semibold text-[var(--text-primary)]">
+              "{deleteModal?.title}"
+            </span>
+            . This action cannot be undone.
+          </p>
+
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-color)]">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setDeleteModal(null)}
+            >
+              Keep Report
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              isLoading={deleting}
+              loadingText="Deleting..."
+              onClick={handleDelete}
+            >
+              Delete Grievance
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  );
+};
+
+export default UserDashboard;
