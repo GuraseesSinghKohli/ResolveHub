@@ -1,0 +1,233 @@
+/* impeccable-disable-next-line overused-font -- user confirmed: explicitly requested Inter paired with Plus Jakarta Sans */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@variant dark (&:where(.dark, .dark *));
+
+/* =====================================================================
+   ResolveHub Theme: Charcoal × Mint × Soft Lilac Design System
+   ===================================================================== */
+
+/* Light Mode */
+:root,
+[data-theme="student"],
+[data-theme="admin"] {
+  --primary-charcoal: #20242B;
+  --mint-accent: #7CE3C3;
+  --soft-lilac: #C4B5FD;
+
+  --page-bg: #F6F7F5;
+  --surface-card: #FFFFFF;
+  --surface-secondary: #EDF4F0;
+  --text-primary: #20242B;
+  --text-secondary: #525866;
+  --text-muted: #7E8695;
+  --border-color: #E5E8E7;
+  --border-subtle: #EEF1EF;
+
+  /* Primary Action: Mint Accent with high-contrast Charcoal text */
+  --action-primary: #7CE3C3;
+  --action-primary-text: #20242B;
+  --action-primary-hover: #67D9B6;
+  --action-primary-active: #53CCA7;
+
+  /* Navigation: Primary Charcoal */
+  --nav-bg: #20242B;
+  --nav-border: #2C333D;
+  --nav-text: #F6F7F5;
+  --nav-text-secondary: #9AA0AE;
+  --nav-hover: #2B333E;
+  --nav-active-bg: #7CE3C3;
+  --nav-active-text: #20242B;
+
+  --nav-selected-bg: #EDF4F0;
+  --nav-selected-text: #20242B;
+  --nav-selected-border: #7CE3C3;
+  --focus-ring: #7CE3C3;
+
+  /* Secondary Accents: Soft Lilac & Mint */
+  --accent-mint: #7CE3C3;
+  --accent-lilac: #C4B5FD;
+  --accent-tint: #EDF4F0;
+  --accent-badge-bg: #F3EEFF;
+  --accent-badge-text: #5B21B6;
+  --accent-badge-border: #C4B5FD;
+
+  /* Card depth tokens */
+  --card-shadow: 0 1px 3px 0 rgba(32, 36, 43, 0.04), 0 1px 2px -1px rgba(32, 36, 43, 0.03);
+  --card-shadow-hover: 0 6px 18px -2px rgba(32, 36, 43, 0.08), 0 2px 6px -2px rgba(32, 36, 43, 0.04);
+
+  /* Legacy aliases */
+  --surface: var(--page-bg);
+  --surface-muted: var(--surface-secondary);
+  --surface-hover: var(--surface-secondary);
+  --border: var(--border-color);
+  --border-muted: var(--border-subtle);
+  --foreground: var(--text-primary);
+  --foreground-muted: var(--text-secondary);
+
+  color-scheme: light;
+}
+
+/* Dark Mode */
+html.dark,
+html.dark [data-theme="student"],
+html.dark [data-theme="admin"],
+html.dark[data-theme="student"],
+html.dark[data-theme="admin"] {
+  --primary-charcoal: #20242B;
+  --mint-accent: #7CE3C3;
+  --soft-lilac: #C4B5FD;
+
+  --page-bg: #13161C;
+  --surface-card: #1B2027;
+  --surface-secondary: #242A34;
+  --text-primary: #F6F7F5;
+  --text-secondary: #9AA0AE;
+  --text-muted: #6E7687;
+  --border-color: #2A303C;
+  --border-subtle: #1F242D;
+
+  /* Primary Action: Mint Accent with high-contrast Dark Charcoal text */
+  --action-primary: #7CE3C3;
+  --action-primary-text: #13161C;
+  --action-primary-hover: #90EBD0;
+  --action-primary-active: #66D5B3;
+
+  /* Navigation: Deep Charcoal */
+  --nav-bg: #161A20;
+  --nav-border: #242B35;
+  --nav-text: #F6F7F5;
+  --nav-text-secondary: #9AA0AE;
+  --nav-hover: #222933;
+  --nav-active-bg: #7CE3C3;
+  --nav-active-text: #13161C;
+
+  --nav-selected-bg: #242A34;
+  --nav-selected-text: #F6F7F5;
+  --nav-selected-border: #7CE3C3;
+  --focus-ring: #7CE3C3;
+
+  /* Secondary Accents: Soft Lilac & Mint */
+  --accent-mint: #7CE3C3;
+  --accent-lilac: #C4B5FD;
+  --accent-tint: #192320;
+  --accent-badge-bg: rgba(196, 181, 253, 0.12);
+  --accent-badge-text: #C4B5FD;
+  --accent-badge-border: rgba(196, 181, 253, 0.35);
+
+  /* Legacy aliases */
+  --surface: var(--page-bg);
+  --surface-muted: var(--surface-secondary);
+  --surface-hover: var(--surface-secondary);
+  --border: var(--border-color);
+  --border-muted: var(--border-subtle);
+  --foreground: var(--text-primary);
+  --foreground-muted: var(--text-secondary);
+
+  color-scheme: dark;
+}
+
+/* Custom Selection */
+::selection {
+  background-color: var(--action-primary);
+  color: var(--action-primary-text);
+}
+
+/* Caret color */
+input,
+textarea {
+  caret-color: var(--action-primary);
+}
+
+/* Numeric alignment */
+.tabular-nums,
+table,
+.font-mono,
+[data-mono] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth transitions */
+body,
+header,
+nav,
+aside,
+main,
+footer,
+section,
+article {
+  transition-property: background-color, border-color, color;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--border-color);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-muted);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
+}
+
+/* Base body & form controls: Inter */
+html,
+body,
+button,
+input,
+optgroup,
+select,
+textarea {
+  font-family: var(--font-sans);
+}
+
+/* Headings: Plus Jakarta Sans */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-heading {
+  font-family: var(--font-heading);
+}
+
+/* Monospace for ticket IDs, student roll numbers, codes: JetBrains Mono */
+code,
+kbd,
+samp,
+pre,
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+body {
+  background-color: var(--page-bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
