@@ -315,6 +315,8 @@ const UserDashboard = () => {
             <div className="relative">
               <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-3" />
               <input
+                id="student-search-grievances"
+                name="search"
                 type="text"
                 placeholder="Search by title, category, description, or keyword..."
                 value={searchQuery}
@@ -417,10 +419,15 @@ const UserDashboard = () => {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[var(--text-primary)]">
+            <label
+              htmlFor="complaint-title"
+              className="text-xs font-semibold text-[var(--text-primary)]"
+            >
               Grievance Title
             </label>
             <input
+              id="complaint-title"
+              name="title"
               type="text"
               placeholder="e.g. Broken study table in Hostel 1, Room 204"
               value={title}
@@ -431,10 +438,15 @@ const UserDashboard = () => {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[var(--text-primary)]">
+            <label
+              htmlFor="complaint-category"
+              className="text-xs font-semibold text-[var(--text-primary)]"
+            >
               Campus Category
             </label>
             <select
+              id="complaint-category"
+              name="category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-secondary)]/50 border border-[var(--border-color)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--action-primary)] focus:ring-1 focus:ring-[var(--action-primary)] transition cursor-pointer"
@@ -448,10 +460,15 @@ const UserDashboard = () => {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[var(--text-primary)]">
+            <label
+              htmlFor="complaint-description"
+              className="text-xs font-semibold text-[var(--text-primary)]"
+            >
               Detailed Description & Location
             </label>
             <textarea
+              id="complaint-description"
+              name="description"
               rows={4}
               placeholder="Please explain the issue, exact block/room location, and how long it has been persisting..."
               value={description}

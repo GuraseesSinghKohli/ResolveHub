@@ -324,10 +324,15 @@ const AdminDashboard = () => {
 
           {/* Campus Category Filter */}
           <div className="p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--border-color)] shadow-xs space-y-2">
-            <span className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider font-heading px-1">
+            <label
+              htmlFor="admin-category-filter"
+              className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider font-heading px-1"
+            >
               Campus Scope
-            </span>
+            </label>
             <select
+              id="admin-category-filter"
+              name="categoryFilter"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
               className="w-full px-3 py-2 rounded-xl bg-[var(--surface-secondary)]/50 border border-[var(--border-color)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--action-primary)] focus:ring-2 focus:ring-[var(--action-primary)]/20 transition cursor-pointer"
@@ -348,6 +353,8 @@ const AdminDashboard = () => {
             <div className="relative">
               <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-3" />
               <input
+                id="admin-search-grievances"
+                name="search"
                 type="text"
                 placeholder="Search by student name, roll number, issue title, or keyword..."
                 value={searchQuery}
@@ -444,9 +451,9 @@ const AdminDashboard = () => {
       >
         <form onSubmit={handleStatusChange} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[var(--text-primary)]">
+            <span className="block text-xs font-semibold text-[var(--text-primary)]">
               Status Progression
-            </label>
+            </span>
             <div className="grid grid-cols-3 gap-2">
               {[
                 { val: 'Pending', label: 'Under Review', variant: 'warning' },
@@ -470,10 +477,15 @@ const AdminDashboard = () => {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[var(--text-primary)]">
+            <label
+              htmlFor="admin-resolution-note"
+              className="text-xs font-semibold text-[var(--text-primary)]"
+            >
               Resolution Note / Administrative Comment
             </label>
             <textarea
+              id="admin-resolution-note"
+              name="resolutionNote"
               rows={4}
               placeholder="e.g. Estate office technician dispatched. Replacement parts installed on 22 Jul 2026."
               value={resolutionNote}

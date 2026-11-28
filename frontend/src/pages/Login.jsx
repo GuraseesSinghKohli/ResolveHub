@@ -80,13 +80,19 @@ const Login = () => {
         <div className="p-6 sm:p-8 rounded-2xl bg-[var(--surface-card)] border border-[var(--border-color)] shadow-xs space-y-5">
           <form onSubmit={submitHandler} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[var(--text-primary)]">
+              <label
+                htmlFor="login-email"
+                className="text-xs font-semibold text-[var(--text-primary)]"
+              >
                 Campus Email
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-3" />
                 <input
+                  id="login-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   placeholder="rollno@gndec.ac.in"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -97,13 +103,19 @@ const Login = () => {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[var(--text-primary)]">
+              <label
+                htmlFor="login-password"
+                className="text-xs font-semibold text-[var(--text-primary)]"
+              >
                 Password
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-3" />
                 <input
+                  id="login-password"
+                  name="password"
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
                   placeholder="Enter your account password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
