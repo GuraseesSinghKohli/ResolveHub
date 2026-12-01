@@ -47,6 +47,8 @@ CREATE TABLE public.complaints (
     submitted_by UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
     resolution_note TEXT,
     attachments JSONB NOT NULL DEFAULT '[]'::jsonb,
+    upvotes JSONB NOT NULL DEFAULT '[]'::jsonb,
+    priority TEXT NOT NULL DEFAULT 'Normal' CHECK (priority IN ('Normal', 'High', 'Urgent')),
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -110,11 +112,17 @@ CREATE POLICY "Allow insert status_history" ON public.status_history FOR INSERT 
 INSERT INTO public.users (id, name, email, password, role)
 VALUES
     ('a0000000-0000-0000-0000-000000000001', 'Gurasees Singh', 'student@gndec.ac.in', '$2a$10$EiaEBrTWulV9szguQIiB..Rqa922.fXw.fMZCT0VIxOiY.wGaWhaa', 'user'),
-    ('a0000000-0000-0000-0000-000000000002', 'GNDEC Admin Console', 'admin@gndec.ac.in', '$2a$10$EiaEBrTWulV9szguQIiB..Rqa922.fXw.fMZCT0VIxOiY.wGaWhaa', 'admin')
+    ('a0000000-0000-0000-0000-000000000002', 'GNDEC Admin Console', 'admin@gndec.ac.in', '$2a$10$EiaEBrTWulV9szguQIiB..Rqa922.fXw.fMZCT0VIxOiY.wGaWhaa', 'admin'),
+    ('a0000000-0000-0000-0000-000000000003', 'Simranjeet Kaur', 'simran.cse@gndec.ac.in', '$2a$10$EiaEBrTWulV9szguQIiB..Rqa922.fXw.fMZCT0VIxOiY.wGaWhaa', 'user'),
+    ('a0000000-0000-0000-0000-000000000004', 'Rohan Sharma', 'rohan.me@gndec.ac.in', '$2a$10$EiaEBrTWulV9szguQIiB..Rqa922.fXw.fMZCT0VIxOiY.wGaWhaa', 'user'),
+    ('a0000000-0000-0000-0000-000000000005', 'Ananya Verma', 'ananya.ece@gndec.ac.in', '$2a$10$EiaEBrTWulV9szguQIiB..Rqa922.fXw.fMZCT0VIxOiY.wGaWhaa', 'user'),
+    ('a0000000-0000-0000-0000-000000000006', 'Harpreet Gill', 'harpreet.ce@gndec.ac.in', '$2a$10$EiaEBrTWulV9szguQIiB..Rqa922.fXw.fMZCT0VIxOiY.wGaWhaa', 'user'),
+    ('a0000000-0000-0000-0000-000000000007', 'Karanbir Singh', 'karan.it@gndec.ac.in', '$2a$10$EiaEBrTWulV9szguQIiB..Rqa922.fXw.fMZCT0VIxOiY.wGaWhaa', 'user'),
+    ('a0000000-0000-0000-0000-000000000008', 'Mehakpreet Kaur', 'mehak.ee@gndec.ac.in', '$2a$10$EiaEBrTWulV9szguQIiB..Rqa922.fXw.fMZCT0VIxOiY.wGaWhaa', 'user')
 ON CONFLICT (email) DO NOTHING;
 
 -- Initial Seed Complaints
-INSERT INTO public.complaints (id, title, description, category, status, submitted_by, resolution_note, created_at, updated_at)
+INSERT INTO public.complaints (id, title, description, category, status, submitted_by, resolution_note, upvotes, priority, created_at, updated_at)
 VALUES
     (
         'c0000000-0000-0000-0000-000000000001',
@@ -124,6 +132,8 @@ VALUES
         'Resolved',
         'a0000000-0000-0000-0000-000000000001',
         'Plumbing team inspected the overhead booster pump on Block B roof. Air blockage was cleared and pressure regulator replaced. Normal flow restored.',
+        '["a0000000-0000-0000-0000-000000000003","a0000000-0000-0000-0000-000000000004","a0000000-0000-0000-0000-000000000005"]'::jsonb,
+        'High',
         '2026-07-17T09:15:00+05:30',
         '2026-07-21T11:20:00+05:30'
     ),
@@ -135,6 +145,8 @@ VALUES
         'In Progress',
         'a0000000-0000-0000-0000-000000000001',
         'Network admin dispatched a technician. Access Point AP-LIB-102 firmware was rebooted and frequency channels are being re-tuned to prevent interference.',
+        '["a0000000-0000-0000-0000-000000000003","a0000000-0000-0000-0000-000000000004","a0000000-0000-0000-0000-000000000005","a0000000-0000-0000-0000-000000000006","a0000000-0000-0000-0000-000000000007","a0000000-0000-0000-0000-000000000008"]'::jsonb,
+        'Urgent',
         '2026-07-20T10:40:00+05:30',
         '2026-07-21T15:10:00+05:30'
     ),
@@ -144,10 +156,64 @@ VALUES
         'The ceiling projector in LH-204 has a burnt lamp showing distorted colors, making presentation slides difficult to read during thermodynamics lectures.',
         'Campus Facilities & Civil',
         'Pending',
-        'a0000000-0000-0000-0000-000000000001',
+        'a0000000-0000-0000-0000-000000000004',
         NULL,
+        '["a0000000-0000-0000-0000-000000000003","a0000000-0000-0000-0000-000000000005"]'::jsonb,
+        'Normal',
         '2026-07-21T11:05:00+05:30',
         '2026-07-21T11:05:00+05:30'
+    ),
+    (
+        'c0000000-0000-0000-0000-000000000004',
+        'Streetlights Non-Functional Near Girls Hostel Gate & Parking',
+        'Three consecutive LED streetlight poles along the pathway from the Central Auditorium to the Girls Hostel gate have been out for 5 nights, creating a dark blind spot after 7 PM.',
+        'Security & Transport',
+        'Pending',
+        'a0000000-0000-0000-0000-000000000003',
+        NULL,
+        '["a0000000-0000-0000-0000-000000000004","a0000000-0000-0000-0000-000000000005","a0000000-0000-0000-0000-000000000006","a0000000-0000-0000-0000-000000000007","a0000000-0000-0000-0000-000000000008"]'::jsonb,
+        'High',
+        '2026-07-22T08:30:00+05:30',
+        '2026-07-22T08:30:00+05:30'
+    ),
+    (
+        'c0000000-0000-0000-0000-000000000005',
+        'Insufficient Power Sockets in Reading Hall Wing B',
+        'Only 4 out of 16 desk power outlets in Reading Hall Wing B are working. Students preparing for GATE and placements cannot charge laptops during evening study hours.',
+        'Library & Study Spaces',
+        'Pending',
+        'a0000000-0000-0000-0000-000000000005',
+        NULL,
+        '["a0000000-0000-0000-0000-000000000003","a0000000-0000-0000-0000-000000000006","a0000000-0000-0000-0000-000000000007"]'::jsonb,
+        'High',
+        '2026-07-22T14:15:00+05:30',
+        '2026-07-22T14:15:00+05:30'
+    ),
+    (
+        'c0000000-0000-0000-0000-000000000006',
+        'Delay in Re-evaluation Result Update on Student Portal',
+        'Applied for 5th-semester Mathematics-III re-evaluation three weeks ago; the updated grade has not yet reflected on the GNDEC examination portal.',
+        'Academics & Examination',
+        'In Progress',
+        'a0000000-0000-0000-0000-000000000006',
+        'Examination branch confirmed scripts have been checked; marks tabulation is under final verification.',
+        '["a0000000-0000-0000-0000-000000000007"]'::jsonb,
+        'Normal',
+        '2026-07-19T16:20:00+05:30',
+        '2026-07-22T11:00:00+05:30'
+    ),
+    (
+        'c0000000-0000-0000-0000-000000000007',
+        'Stray Dogs Gathering Near Student Canteen Outdoor Seating',
+        'A pack of stray dogs has been entering the open seating area behind the main canteen during lunch hours, causing safety concerns for students carrying food.',
+        'Other',
+        'Pending',
+        'a0000000-0000-0000-0000-000000000007',
+        NULL,
+        '["a0000000-0000-0000-0000-000000000003","a0000000-0000-0000-0000-000000000008"]'::jsonb,
+        'Normal',
+        '2026-07-23T12:10:00+05:30',
+        '2026-07-23T12:10:00+05:30'
     )
 ON CONFLICT (id) DO NOTHING;
 
@@ -161,4 +227,9 @@ VALUES
     ('c0000000-0000-0000-0000-000000000002', 'Pending', '2026-07-20T10:40:00+05:30', 'a0000000-0000-0000-0000-000000000001', 'Grievance registered by student'),
     ('c0000000-0000-0000-0000-000000000002', 'In Progress', '2026-07-21T15:10:00+05:30', 'a0000000-0000-0000-0000-000000000002', 'Network admin dispatched a technician. Access Point AP-LIB-102 firmware was rebooted and frequency channels are being re-tuned to prevent interference.'),
 
-    ('c0000000-0000-0000-0000-000000000003', 'Pending', '2026-07-21T11:05:00+05:30', 'a0000000-0000-0000-0000-000000000001', 'Grievance registered by student');
+    ('c0000000-0000-0000-0000-000000000003', 'Pending', '2026-07-21T11:05:00+05:30', 'a0000000-0000-0000-0000-000000000004', 'Grievance registered by student'),
+    ('c0000000-0000-0000-0000-000000000004', 'Pending', '2026-07-22T08:30:00+05:30', 'a0000000-0000-0000-0000-000000000003', 'Grievance registered by student'),
+    ('c0000000-0000-0000-0000-000000000005', 'Pending', '2026-07-22T14:15:00+05:30', 'a0000000-0000-0000-0000-000000000005', 'Grievance registered by student'),
+    ('c0000000-0000-0000-0000-000000000006', 'Pending', '2026-07-19T16:20:00+05:30', 'a0000000-0000-0000-0000-000000000006', 'Grievance registered by student'),
+    ('c0000000-0000-0000-0000-000000000006', 'In Progress', '2026-07-22T11:00:00+05:30', 'a0000000-0000-0000-0000-000000000002', 'Examination branch confirmed scripts have been checked; marks tabulation is under final verification.'),
+    ('c0000000-0000-0000-0000-000000000007', 'Pending', '2026-07-23T12:10:00+05:30', 'a0000000-0000-0000-0000-000000000007', 'Grievance registered by student');

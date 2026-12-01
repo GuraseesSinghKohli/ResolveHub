@@ -191,6 +191,23 @@ router.put('/:id/status', protect, admin, async (req, res) => {
   }
 });
 
+// POST /api/complaints/:id/upvote
+router.post('/:id/upvote', protect, async (req, res) => {
+  try {
+    const result = await dbService.toggleUpvote(req.params.id, req.user.id);
+    if (!result) {
+      return res.status(404).json({ message: 'Complaint not found' });
+    }
+    if (result.error === 'SELF_UPVOTE') {
+      return res.status(400).json({ message: result.message });
+    }
+    res.json(result);
+  } catch (error) {
+    console.error('Error toggling upvote:', error);
+    res.status(500).json({ message: 'Server error updating upvote', error: error.message });
+  }
+});
+
 // GET /api/complaints/:id
 router.get('/:id', protect, async (req, res) => {
   try {
@@ -198,11 +215,6 @@ router.get('/:id', protect, async (req, res) => {
 
     if (!complaint) {
       return res.status(404).json({ message: 'Complaint not found' });
-    }
-
-    const submittedById = complaint.submittedBy?._id || complaint.submittedBy?.id;
-    if (req.user.role !== 'admin' && submittedById !== req.user.id) {
-      return res.status(403).json({ message: 'Not authorized to view this complaint' });
     }
 
     res.json(complaint);

@@ -53,6 +53,7 @@ const UserDashboard = () => {
   const [isDraggingMedia, setIsDraggingMedia] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [filter, setFilter] = useState('All');
+  const [scopeFilter, setScopeFilter] = useState('all'); // 'all' | 'mine'
   const [searchQuery, setSearchQuery] = useState('');
   const [deleteModal, setDeleteModal] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -181,7 +182,27 @@ const UserDashboard = () => {
     }
   };
 
-  const filteredComplaints = complaints.filter((c) => {
+  const handleUpvote = async (complaintId) => {
+    try {
+      const { data: updated } = await API.post(`/complaints/${complaintId}/upvote`);
+      setComplaints((prev) =>
+        prev.map((item) => (item._id === updated._id || item.id === updated.id ? updated : item))
+      );
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to update upvote');
+    }
+  };
+
+  const currentUserId = userInfo?._id || userInfo?.id;
+
+  const scopedComplaints =
+    scopeFilter === 'mine'
+      ? complaints.filter(
+          (c) => (c.submittedBy?._id || c.submittedBy?.id) === currentUserId
+        )
+      : complaints;
+
+  const filteredComplaints = scopedComplaints.filter((c) => {
     const matchesFilter = filter === 'All' || c.status === filter;
     const matchesSearch =
       searchQuery.trim() === '' ||
@@ -192,10 +213,10 @@ const UserDashboard = () => {
   });
 
   const stats = {
-    total: complaints.length,
-    pending: complaints.filter((c) => c.status === 'Pending').length,
-    progress: complaints.filter((c) => c.status === 'In Progress').length,
-    resolved: complaints.filter((c) => c.status === 'Resolved').length,
+    total: scopedComplaints.length,
+    pending: scopedComplaints.filter((c) => c.status === 'Pending').length,
+    progress: scopedComplaints.filter((c) => c.status === 'In Progress').length,
+    resolved: scopedComplaints.filter((c) => c.status === 'Resolved').length,
   };
 
   const resolutionRate =
@@ -248,7 +269,7 @@ const UserDashboard = () => {
             </Button>
           </div>
 
-          {/* Vertical KPI Metric Stack */}
+          {/* Combined Grievance Overview & Status Filter */}
           <div className="p-5 rounded-2xl bg-[var(--surface-card)] border border-[var(--border-color)] shadow-xs space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-[var(--border-color)]">
               <span className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider font-heading">
@@ -259,70 +280,93 @@ const UserDashboard = () => {
               </span>
             </div>
 
-            <div className="space-y-2.5">
-              {/* Total Logged */}
-              <div className="p-3 rounded-xl bg-[var(--surface-secondary)]/60 border border-[var(--border-color)] flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-[var(--surface-card)] text-[var(--text-primary)] flex items-center justify-center border border-[var(--border-color)] shadow-2xs">
-                    <Layers className="w-4 h-4 text-[var(--text-secondary)]" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-semibold text-[var(--text-primary)]">Total Logged</div>
-                    <div className="text-[10px] text-[var(--text-muted)]">All submitted cases</div>
-                  </div>
-                </div>
-                <span className="text-lg font-extrabold text-[var(--text-primary)] font-heading tabular-nums">
-                  {stats.total}
-                </span>
-              </div>
-
-              {/* Under Review */}
-              <div className="p-3 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-800/40 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-400 flex items-center justify-center shadow-2xs">
-                    <Clock className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-semibold text-amber-900 dark:text-amber-300">Under Review</div>
-                    <div className="text-[10px] text-amber-700/80 dark:text-amber-400/70">Awaiting admin review</div>
-                  </div>
-                </div>
-                <span className="text-lg font-extrabold text-amber-900 dark:text-amber-300 font-heading tabular-nums">
-                  {stats.pending}
-                </span>
-              </div>
-
-              {/* In Progress */}
-              <div className="p-3 rounded-xl bg-[#C4B5FD]/10 dark:bg-[#C4B5FD]/5 border border-[#C4B5FD]/30 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-[#C4B5FD]/20 text-[#6D28D9] dark:text-[#C4B5FD] flex items-center justify-center shadow-2xs">
-                    <AlertCircle className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-semibold text-[var(--text-primary)]">In Progress</div>
-                    <div className="text-[10px] text-[var(--text-muted)]">Active redressal</div>
-                  </div>
-                </div>
-                <span className="text-lg font-extrabold text-[var(--text-primary)] font-heading tabular-nums">
-                  {stats.progress}
-                </span>
-              </div>
-
-              {/* Resolved */}
-              <div className="p-3 rounded-xl bg-[#7CE3C3]/10 dark:bg-[#7CE3C3]/5 border border-[#7CE3C3]/30 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-[#7CE3C3]/20 text-[#0A5C43] dark:text-[#7CE3C3] flex items-center justify-center shadow-2xs">
-                    <CheckCircle2 className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-semibold text-[#0A5C43] dark:text-[#7CE3C3]">Resolved</div>
-                    <div className="text-[10px] text-[var(--text-muted)]">Confirmed & closed</div>
-                  </div>
-                </div>
-                <span className="text-lg font-extrabold text-[#0A5C43] dark:text-[#7CE3C3] font-heading tabular-nums">
-                  {stats.resolved}
-                </span>
-              </div>
+            <div className="space-y-2">
+              {[
+                {
+                  id: 'All',
+                  title: 'Total Logged',
+                  subtitle: 'All submitted cases',
+                  count: stats.total,
+                  icon: <Layers className="w-4 h-4 text-[var(--text-secondary)]" />,
+                  containerClass: 'bg-[var(--surface-secondary)]/60 border-[var(--border-color)]',
+                  activeRing: 'ring-2 ring-[var(--action-primary)] border-[var(--action-primary)]',
+                  iconBoxClass: 'bg-[var(--surface-card)] text-[var(--text-primary)] border border-[var(--border-color)]',
+                  titleClass: 'text-[var(--text-primary)]',
+                  subtitleClass: 'text-[var(--text-muted)]',
+                  countClass: 'text-[var(--text-primary)]',
+                },
+                {
+                  id: 'Pending',
+                  title: 'Under Review',
+                  subtitle: 'Awaiting admin review',
+                  count: stats.pending,
+                  icon: <Clock className="w-4 h-4" />,
+                  containerClass: 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-200/60 dark:border-amber-800/40',
+                  activeRing: 'ring-2 ring-amber-500 border-amber-500',
+                  iconBoxClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
+                  titleClass: 'text-amber-900 dark:text-amber-300',
+                  subtitleClass: 'text-amber-700/80 dark:text-amber-400/70',
+                  countClass: 'text-amber-900 dark:text-amber-300',
+                },
+                {
+                  id: 'In Progress',
+                  title: 'In Progress',
+                  subtitle: 'Active redressal',
+                  count: stats.progress,
+                  icon: <AlertCircle className="w-4 h-4" />,
+                  containerClass: 'bg-[#C4B5FD]/10 dark:bg-[#C4B5FD]/5 border-[#C4B5FD]/30',
+                  activeRing: 'ring-2 ring-[#8B5CF6] border-[#8B5CF6]',
+                  iconBoxClass: 'bg-[#C4B5FD]/20 text-[#6D28D9] dark:text-[#C4B5FD]',
+                  titleClass: 'text-[var(--text-primary)]',
+                  subtitleClass: 'text-[var(--text-muted)]',
+                  countClass: 'text-[var(--text-primary)]',
+                },
+                {
+                  id: 'Resolved',
+                  title: 'Resolved',
+                  subtitle: 'Confirmed & closed',
+                  count: stats.resolved,
+                  icon: <CheckCircle2 className="w-4 h-4" />,
+                  containerClass: 'bg-[#7CE3C3]/10 dark:bg-[#7CE3C3]/5 border-[#7CE3C3]/30',
+                  activeRing: 'ring-2 ring-[#10B981] border-[#10B981]',
+                  iconBoxClass: 'bg-[#7CE3C3]/20 text-[#0A5C43] dark:text-[#7CE3C3]',
+                  titleClass: 'text-[#0A5C43] dark:text-[#7CE3C3]',
+                  subtitleClass: 'text-[var(--text-muted)]',
+                  countClass: 'text-[#0A5C43] dark:text-[#7CE3C3]',
+                },
+              ].map((item) => {
+                const isActive = filter === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setFilter(item.id)}
+                    className={`w-full p-3 rounded-xl border flex items-center justify-between text-left transition cursor-pointer ${
+                      item.containerClass
+                    } ${isActive ? `${item.activeRing} shadow-xs` : 'hover:opacity-90'}`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center shadow-2xs ${item.iconBoxClass}`}>
+                        {item.icon}
+                      </div>
+                      <div>
+                        <div className={`text-xs font-semibold flex items-center gap-1.5 ${item.titleClass}`}>
+                          <span>{item.title}</span>
+                          {isActive && (
+                            <span className="text-[9px] font-mono uppercase px-1.5 py-0.2 rounded bg-black/10 dark:bg-white/15">
+                              Active
+                            </span>
+                          )}
+                        </div>
+                        <div className={`text-[10px] ${item.subtitleClass}`}>{item.subtitle}</div>
+                      </div>
+                    </div>
+                    <span className={`text-lg font-extrabold font-heading tabular-nums ${item.countClass}`}>
+                      {item.count}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
             {/* Resolution Progress Bar */}
@@ -343,60 +387,50 @@ const UserDashboard = () => {
               </div>
             )}
           </div>
-
-          {/* Vertical Status Navigation */}
-          <div className="p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--border-color)] shadow-xs space-y-2">
-            <span className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider font-heading px-1">
-              Filter by Status
-            </span>
-            <div className="space-y-1">
-              {[
-                { id: 'All', label: 'All Grievances', count: stats.total },
-                { id: 'Pending', label: 'Under Review', count: stats.pending },
-                { id: 'In Progress', label: 'In Progress', count: stats.progress },
-                { id: 'Resolved', label: 'Resolved', count: stats.resolved },
-              ].map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => setFilter(item.id)}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
-                    filter === item.id
-                      ? 'bg-[var(--action-primary)] text-[var(--text-primary)] font-bold shadow-xs'
-                      : 'text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  <span
-                    className={`font-mono text-[10px] px-1.5 py-0.5 rounded-md ${
-                      filter === item.id
-                        ? 'bg-black/10 dark:bg-white/20'
-                        : 'bg-[var(--surface-secondary)] text-[var(--text-muted)]'
-                    }`}
-                  >
-                    {item.count}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
         </aside>
 
         {/* Right Column: Main Grievance Feed Workspace */}
         <main className="lg:col-span-8 xl:col-span-8 space-y-4">
           {/* Search & Active Filters Bar */}
           <div className="p-3 sm:p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--border-color)] shadow-xs space-y-3">
-            <div className="relative">
-              <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-3" />
-              <input
-                id="student-search-grievances"
-                name="search"
-                type="text"
-                placeholder="Search by title, category, description, or keyword..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-[var(--surface-secondary)]/50 border border-[var(--border-color)] text-xs sm:text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--action-primary)] focus:ring-2 focus:ring-[var(--action-primary)]/20 transition"
-                aria-label="Search grievances"
-              />
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-3" />
+                <input
+                  id="student-search-grievances"
+                  name="search"
+                  type="text"
+                  placeholder="Search by title, category, description, or keyword..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 rounded-xl bg-[var(--surface-secondary)]/50 border border-[var(--border-color)] text-xs sm:text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--action-primary)] focus:ring-2 focus:ring-[var(--action-primary)]/20 transition"
+                  aria-label="Search grievances"
+                />
+              </div>
+              <div className="inline-flex rounded-xl bg-[var(--surface-secondary)]/60 p-1 border border-[var(--border-color)] shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setScopeFilter('all')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                    scopeFilter === 'all'
+                      ? 'bg-[var(--surface-card)] text-[var(--text-primary)] shadow-2xs'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  All Campus
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScopeFilter('mine')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                    scopeFilter === 'mine'
+                      ? 'bg-[var(--surface-card)] text-[var(--text-primary)] shadow-2xs'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  My Submissions
+                </button>
+              </div>
             </div>
 
             {/* Active Filter Indicators */}
@@ -468,14 +502,20 @@ const UserDashboard = () => {
               />
             ) : (
               <div className="grid grid-cols-1 gap-4">
-                {filteredComplaints.map((item) => (
-                  <ComplaintCard
-                    key={item._id}
-                    complaint={item}
-                    isAdmin={false}
-                    onDelete={openDeleteModal}
-                  />
-                ))}
+                {filteredComplaints.map((item) => {
+                  const isOwner =
+                    (item.submittedBy?._id || item.submittedBy?.id) === currentUserId;
+                  return (
+                    <ComplaintCard
+                      key={item._id}
+                      complaint={item}
+                      isAdmin={false}
+                      currentUserId={currentUserId}
+                      onUpvote={handleUpvote}
+                      onDelete={isOwner ? openDeleteModal : undefined}
+                    />
+                  );
+                })}
               </div>
             )}
           </div>

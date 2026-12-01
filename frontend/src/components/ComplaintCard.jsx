@@ -12,6 +12,8 @@ import {
   Image as ImageIcon,
   Film,
   ExternalLink,
+  ArrowBigUp,
+  Flame,
 } from 'lucide-react';
 import { Badge } from './ui/Badge.jsx';
 import { Button } from './ui/Button.jsx';
@@ -45,13 +47,47 @@ const StatusBadge = ({ status }) => {
   );
 };
 
+const PriorityBadge = ({ priority = 'Normal' }) => {
+  const map = {
+    Urgent: { variant: 'danger', label: 'Urgent Priority' },
+    High: { variant: 'warning', label: 'High Priority' },
+    Normal: { variant: 'default', label: 'Normal Priority' },
+  };
+  const current = map[priority] || map.Normal;
+  return (
+    <Badge variant={current.variant} size="sm">
+      {priority === 'Urgent' && <Flame className="w-3 h-3 mr-1 inline" />}
+      {current.label}
+    </Badge>
+  );
+};
+
 const ComplaintCard = ({
   complaint,
   isAdmin = false,
+  currentUserId,
+  onUpvote,
   onStatusChange,
   onDelete,
 }) => {
   const [previewAttachment, setPreviewAttachment] = useState(null);
+  const [upvoting, setUpvoting] = useState(false);
+
+  const upvotes = Array.isArray(complaint.upvotes) ? complaint.upvotes : [];
+  const upvoteCount = complaint.upvoteCount ?? upvotes.length;
+  const hasUpvoted = Boolean(currentUserId && upvotes.includes(currentUserId));
+  const submittedById = complaint.submittedBy?._id || complaint.submittedBy?.id;
+  const isOwner = Boolean(currentUserId && submittedById === currentUserId);
+
+  const handleUpvoteClick = async () => {
+    if (!onUpvote || upvoting || isOwner) return;
+    setUpvoting(true);
+    try {
+      await onUpvote(complaint._id || complaint.id);
+    } finally {
+      setUpvoting(false);
+    }
+  };
 
   const formatDate = (dateStr) => {
     return new Date(dateStr).toLocaleDateString('en-US', {
@@ -89,18 +125,21 @@ const ComplaintCard = ({
               {formatDate(complaint.createdAt)}
             </span>
 
-            {/* User details for admin */}
-            {isAdmin && complaint.submittedBy && (
+            {/* Submitter details */}
+            {complaint.submittedBy && (
               <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[var(--surface-secondary)] text-[var(--text-primary)] font-medium text-[11px] border border-[var(--border-color)]">
                 <User className="w-3 h-3 text-[var(--text-muted)]" />
-                <span>{complaint.submittedBy.name}</span>
-                <span className="font-mono text-[10px] text-[var(--text-muted)]">({complaint.submittedBy.email})</span>
+                <span>{isOwner ? 'You' : complaint.submittedBy.name}</span>
+                {isAdmin && (
+                  <span className="font-mono text-[10px] text-[var(--text-muted)]">({complaint.submittedBy.email})</span>
+                )}
               </span>
             )}
           </div>
         </div>
 
-        <div className="shrink-0">
+        <div className="shrink-0 flex flex-wrap items-center gap-1.5">
+          <PriorityBadge priority={complaint.priority} />
           <StatusBadge status={complaint.status} />
         </div>
       </div>
@@ -218,28 +257,66 @@ const ComplaintCard = ({
       )}
 
       {/* Actions */}
-      <div className="mt-4 pt-3 border-t border-[var(--border-color)] flex items-center justify-end gap-2">
-        {isAdmin && onStatusChange && (
-          <Button
-            size="sm"
-            variant="primary"
-            leftIcon={<Edit3 className="w-3.5 h-3.5" />}
-            onClick={() => onStatusChange(complaint._id, complaint.status)}
-          >
-            Update Status
-          </Button>
-        )}
-        {onDelete && (
-          <Button
-            size="sm"
-            variant="ghost"
-            leftIcon={<Trash2 className="w-3.5 h-3.5 text-rose-500" />}
-            onClick={() => onDelete(complaint._id, complaint.title)}
-            className="hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20"
-          >
-            Delete
-          </Button>
-        )}
+      <div className="mt-4 pt-3 border-t border-[var(--border-color)] flex items-center justify-between gap-2">
+        <div>
+          {!isAdmin && onUpvote ? (
+            <button
+              type="button"
+              onClick={handleUpvoteClick}
+              disabled={isOwner || upvoting}
+              title={
+                isOwner
+                  ? 'Other students can upvote your grievance to raise its priority'
+                  : hasUpvoted
+                    ? 'Remove your upvote'
+                    : 'Upvote to raise priority'
+              }
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                isOwner
+                  ? 'bg-[var(--surface-secondary)]/50 text-[var(--text-muted)] border-[var(--border-color)] cursor-not-allowed'
+                  : hasUpvoted
+                    ? 'bg-[var(--action-primary)] text-[var(--text-primary)] border-[var(--action-primary)] shadow-2xs cursor-pointer'
+                    : 'bg-[var(--surface-secondary)]/60 text-[var(--text-primary)] border-[var(--border-color)] hover:border-[var(--action-primary)] cursor-pointer'
+              }`}
+            >
+              <ArrowBigUp className={`w-4 h-4 ${hasUpvoted ? 'fill-current' : ''}`} />
+              <span>{isOwner ? 'Upvotes' : hasUpvoted ? 'Upvoted' : 'Upvote'}</span>
+              <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-md bg-black/10 dark:bg-white/15">
+                {upvoteCount}
+              </span>
+            </button>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--surface-secondary)]/60 text-[var(--text-secondary)] border border-[var(--border-color)]">
+              <ArrowBigUp className="w-4 h-4 text-[var(--action-primary)]" />
+              <span className="font-mono font-semibold text-[var(--text-primary)]">{upvoteCount}</span>
+              <span>{upvoteCount === 1 ? 'upvote' : 'upvotes'}</span>
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          {isAdmin && onStatusChange && (
+            <Button
+              size="sm"
+              variant="primary"
+              leftIcon={<Edit3 className="w-3.5 h-3.5" />}
+              onClick={() => onStatusChange(complaint._id, complaint.status)}
+            >
+              Update Status
+            </Button>
+          )}
+          {onDelete && (
+            <Button
+              size="sm"
+              variant="ghost"
+              leftIcon={<Trash2 className="w-3.5 h-3.5 text-rose-500" />}
+              onClick={() => onDelete(complaint._id, complaint.title)}
+              className="hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20"
+            >
+              Delete
+            </Button>
+          )}
+        </div>
       </div>
 
       <Modal

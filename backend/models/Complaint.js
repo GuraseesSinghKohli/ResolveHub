@@ -77,6 +77,17 @@ const complaintSchema = new mongoose.Schema(
         size: { type: Number },
       },
     ],
+    upvotes: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+      },
+    ],
+    priority: {
+      type: String,
+      enum: ['Normal', 'High', 'Urgent'],
+      default: 'Normal',
+    },
     statusHistory: [statusHistorySchema],
   },
   {
