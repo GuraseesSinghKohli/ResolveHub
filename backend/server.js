@@ -1,4 +1,5 @@
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 import express from 'express';
 import dotenv from 'dotenv';
@@ -19,6 +20,11 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+const uploadsDir = path.resolve(__dirname, 'uploads');
+fs.mkdirSync(uploadsDir, { recursive: true });
+app.use('/api/uploads', express.static(uploadsDir));
+app.use('/uploads', express.static(uploadsDir));
 
 // Public health checks (accessible via root / or /api prefix)
 app.get(['/', '/api'], (req, res) => {

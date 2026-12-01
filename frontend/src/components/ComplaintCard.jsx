@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Clock,
   User,
@@ -8,10 +8,26 @@ import {
   Edit3,
   Calendar,
   AlertCircle,
+  Paperclip,
+  Image as ImageIcon,
+  Film,
+  ExternalLink,
 } from 'lucide-react';
 import { Badge } from './ui/Badge.jsx';
 import { Button } from './ui/Button.jsx';
 import { Card } from './ui/Card.jsx';
+import { Modal } from './ui/Modal.jsx';
+
+const resolveMediaUrl = (url) => {
+  if (!url) return '';
+  if (url.startsWith('http://') || url.startsWith('https://')) return url;
+  const apiBase = import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL;
+  if (apiBase && (apiBase.startsWith('http://') || apiBase.startsWith('https://'))) {
+    const origin = apiBase.replace(/\/api\/?$/, '');
+    return `${origin}${url}`;
+  }
+  return url;
+};
 
 const StatusBadge = ({ status }) => {
   const map = {
@@ -35,6 +51,8 @@ const ComplaintCard = ({
   onStatusChange,
   onDelete,
 }) => {
+  const [previewAttachment, setPreviewAttachment] = useState(null);
+
   const formatDate = (dateStr) => {
     return new Date(dateStr).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -91,6 +109,69 @@ const ComplaintCard = ({
       <p className="mt-3.5 text-sm text-[var(--text-primary)] leading-relaxed whitespace-pre-wrap">
         {complaint.description}
       </p>
+
+      {/* Media Attachments */}
+      {complaint.attachments && complaint.attachments.length > 0 && (
+        <div className="mt-4 pt-3 border-t border-[var(--border-color)] space-y-2.5">
+          <div className="text-xs font-semibold text-[var(--text-muted)] flex items-center gap-1.5">
+            <Paperclip className="w-3.5 h-3.5" />
+            <span>Attached Evidence ({complaint.attachments.length})</span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            {complaint.attachments.map((att, idx) => {
+              const src = resolveMediaUrl(att.url);
+              const isVideo = att.type === 'video' || att.mimeType?.startsWith('video/');
+              return (
+                <div
+                  key={`${src}-${idx}`}
+                  className="rounded-xl overflow-hidden border border-[var(--border-color)] bg-[var(--surface-secondary)]/40"
+                >
+                  {isVideo ? (
+                    <video
+                      src={src}
+                      controls
+                      preload="metadata"
+                      className="w-full h-32 object-cover bg-black"
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setPreviewAttachment({ ...att, src })}
+                      className="block w-full h-32 overflow-hidden cursor-pointer group focus:outline-none"
+                      title={att.name || 'View photo'}
+                    >
+                      <img
+                        src={src}
+                        alt={att.name || `Attachment ${idx + 1}`}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                      />
+                    </button>
+                  )}
+                  <div className="px-2 py-1 flex items-center justify-between gap-1 text-[10px] text-[var(--text-secondary)] bg-[var(--surface-card)] border-t border-[var(--border-color)]">
+                    <span className="flex items-center gap-1 truncate">
+                      {isVideo ? (
+                        <Film className="w-3 h-3 shrink-0 text-[var(--action-primary)]" />
+                      ) : (
+                        <ImageIcon className="w-3 h-3 shrink-0 text-[var(--action-primary)]" />
+                      )}
+                      <span className="truncate">{att.name || (isVideo ? 'Video' : 'Photo')}</span>
+                    </span>
+                    <a
+                      href={src}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[var(--text-muted)] hover:text-[var(--action-primary)] shrink-0"
+                      title="Open in new tab"
+                    >
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Resolution Note if present */}
       {complaint.resolutionNote && (
@@ -160,6 +241,34 @@ const ComplaintCard = ({
           </Button>
         )}
       </div>
+
+      <Modal
+        isOpen={!!previewAttachment}
+        onClose={() => setPreviewAttachment(null)}
+        title={previewAttachment?.name || 'Attached Photo'}
+        maxWidth="max-w-3xl"
+      >
+        {previewAttachment && (
+          <div className="space-y-3">
+            <img
+              src={previewAttachment.src}
+              alt={previewAttachment.name || 'Attachment preview'}
+              className="w-full max-h-[70vh] object-contain rounded-xl bg-black/5"
+            />
+            <div className="flex justify-end">
+              <a
+                href={previewAttachment.src}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--action-primary)] hover:underline"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                Open original
+              </a>
+            </div>
+          </div>
+        )}
+      </Modal>
     </Card>
   );
 };

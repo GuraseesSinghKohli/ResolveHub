@@ -46,6 +46,7 @@ CREATE TABLE public.complaints (
     status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'In Progress', 'Resolved')),
     submitted_by UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
     resolution_note TEXT,
+    attachments JSONB NOT NULL DEFAULT '[]'::jsonb,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );

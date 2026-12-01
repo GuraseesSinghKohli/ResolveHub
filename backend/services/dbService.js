@@ -130,6 +130,7 @@ function formatComplaint(item, userObj, historyItems = []) {
     category: item.category,
     status: item.status,
     resolutionNote: item.resolution_note || item.resolutionNote || null,
+    attachments: Array.isArray(item.attachments) ? item.attachments : [],
     createdAt: item.created_at || item.createdAt,
     updatedAt: item.updated_at || item.updatedAt,
     submittedBy: userObj
@@ -224,6 +225,7 @@ export const dbService = {
             category,
             status,
             resolution_note,
+            attachments,
             created_at,
             updated_at,
             submitted_by,
@@ -285,6 +287,7 @@ export const dbService = {
             category,
             status,
             resolution_note,
+            attachments,
             created_at,
             updated_at,
             submitted_by,
@@ -322,7 +325,7 @@ export const dbService = {
   /**
    * Create a new complaint
    */
-  async createComplaint({ title, description, category, userId }) {
+  async createComplaint({ title, description, category, userId, attachments = [] }) {
     if (isConfigured && supabase) {
       try {
         const { data: newComplaint, error } = await supabase
@@ -333,6 +336,7 @@ export const dbService = {
             category,
             status: 'Pending',
             submitted_by: userId,
+            attachments,
           })
           .select(`
             id,
@@ -341,6 +345,7 @@ export const dbService = {
             category,
             status,
             resolution_note,
+            attachments,
             created_at,
             updated_at,
             submitted_by,
@@ -384,6 +389,7 @@ export const dbService = {
       status: 'Pending',
       submitted_by: userId,
       resolution_note: null,
+      attachments,
       created_at: now,
       updated_at: now,
     };
@@ -425,6 +431,7 @@ export const dbService = {
             category,
             status,
             resolution_note,
+            attachments,
             created_at,
             updated_at,
             submitted_by,

@@ -68,6 +68,15 @@ const complaintSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    attachments: [
+      {
+        url: { type: String, required: true },
+        type: { type: String, enum: ['image', 'video'], required: true },
+        mimeType: { type: String },
+        name: { type: String },
+        size: { type: Number },
+      },
+    ],
     statusHistory: [statusHistorySchema],
   },
   {
