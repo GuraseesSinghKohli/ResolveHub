@@ -36,14 +36,14 @@
   --action-primary-hover: #0F514D;
   --action-primary-active: #0D4440;
 
-  /* Navigation: Graphite Ink */
-  --nav-bg: #18181B;
-  --nav-border: rgba(244, 244, 245, 0.1);
-  --nav-text: #F7F6F3;
-  --nav-text-secondary: #A1A1AA;
-  --nav-hover: #27272A;
-  --nav-active-bg: #27272A;
-  --nav-active-text: #F7F6F3;
+  /* Navigation: Off-white in Light Mode */
+  --nav-bg: #FAF9F6;
+  --nav-border: rgba(24, 24, 27, 0.09);
+  --nav-text: #18181B;
+  --nav-text-secondary: #52525B;
+  --nav-hover: #EFECE6;
+  --nav-active-bg: #EFECE6;
+  --nav-active-text: #18181B;
 
   --nav-selected-bg: #EFECE6;
   --nav-selected-text: #18181B;

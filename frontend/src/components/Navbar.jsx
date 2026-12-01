@@ -111,7 +111,7 @@ const Navbar = () => {
                 {/* Logout Button */}
                 <button
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg text-[var(--nav-text-secondary)] hover:text-rose-300 hover:bg-[var(--nav-hover)] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg text-[var(--nav-text-secondary)] hover:text-rose-700 dark:hover:text-rose-300 hover:bg-[var(--nav-hover)] transition-colors cursor-pointer"
                   title="Sign out of ResolveHub"
                 >
                   <LogOut className="w-4 h-4" strokeWidth={1.5} />
