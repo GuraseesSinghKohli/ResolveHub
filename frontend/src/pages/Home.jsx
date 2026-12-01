@@ -52,24 +52,26 @@ const Home = () => {
         <div className="absolute inset-0 bg-[#113D3A]/45" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#18181B]/25 via-[#18181B]/45 to-[#18181B]/60" />
 
-        <div className="relative z-10 max-w-3xl mx-auto px-6 py-16 text-center space-y-6 text-white">
-          <div className="inline-flex items-center gap-2 text-xs font-medium">
+        <div className="relative z-10 max-w-3xl mx-auto px-6 py-16 text-center space-y-6">
+          <div className="inline-flex items-center gap-2 text-xs font-medium text-white/90">
             <img src="/gndec_logo.png" alt="GNDEC" className="w-4 h-4 object-contain bg-white rounded-sm p-0.5" />
             <span>Guru Nanak Dev Engineering College · Gill Park, Ludhiana</span>
           </div>
 
           <div className="space-y-3">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.1]">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-white leading-[1.1]">
               Student Grievance Portal
-              <span className="block mt-1">
+              <span className="block text-[#2DD4BF] mt-1">
                 Built for GNDEC
               </span>
             </h1>
-            <div className="w-48 h-0.5 bg-white/60 mx-auto" />
+            <div className="w-48 h-0.5 bg-[#2DD4BF]/75 mx-auto" />
           </div>
 
-          <p className="text-sm sm:text-base leading-relaxed max-w-xl mx-auto">
-            Report hostel, academic, or facility issues with photo or video evidence for priority-ranked resolution and transparent administrative tracking.
+          <p className="text-sm sm:text-base text-white/90 leading-relaxed max-w-xl mx-auto">
+            Report hostel, academic, or facility issues with photo or video evidence for{' '}
+            <span className="text-[#2DD4BF] font-medium">priority-ranked resolution</span>{' '}
+            and transparent administrative tracking.
           </p>
 
           <div className="pt-2 flex justify-center">
