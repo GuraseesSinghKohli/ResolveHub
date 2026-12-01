@@ -267,16 +267,16 @@ const ComplaintCard = ({
                     ? 'Remove your upvote'
                     : 'Upvote to raise priority'
               }
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                 isOwner
-                  ? 'bg-[var(--surface-secondary)]/50 text-[var(--text-muted)] border-[var(--border-color)] cursor-not-allowed'
+                  ? 'bg-[var(--page-bg)] text-[var(--text-muted)] border-[var(--border-color)] cursor-not-allowed'
                   : hasUpvoted
-                    ? 'bg-[var(--action-primary)] text-[var(--text-primary)] border-[var(--action-primary)] shadow-2xs cursor-pointer'
-                    : 'bg-[var(--surface-secondary)]/60 text-[var(--text-primary)] border-[var(--border-color)] hover:border-[var(--action-primary)] cursor-pointer'
+                    ? 'bg-[var(--action-primary)] text-[var(--action-primary-text)] border-[var(--action-primary)] cursor-pointer'
+                    : 'bg-[var(--page-bg)] text-[var(--text-primary)] border-[var(--border-color)] hover:border-[var(--focus-ring)] cursor-pointer'
               }`}
             >
-              <ArrowBigUp className={`w-4 h-4 ${hasUpvoted ? 'fill-current' : ''}`} />
-              <span>{isOwner ? 'Upvotes' : hasUpvoted ? 'Upvoted' : 'Upvote'}</span>
+              <ArrowBigUp className={`w-4 h-4 ${hasUpvoted ? 'fill-current' : ''}`} strokeWidth={1.5} />
+              <span>{isOwner ? 'Your post' : hasUpvoted ? 'Upvoted' : 'Upvote'}</span>
               <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-md bg-black/10 dark:bg-white/15">
                 {upvoteCount}
               </span>
