@@ -23,6 +23,7 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('All');
   const [categoryFilter, setCategoryFilter] = useState('All');
+  const [mediaOnly, setMediaOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   // Status update modal state
@@ -117,13 +118,15 @@ const AdminDashboard = () => {
     const matchesStatus = statusFilter === 'All' || c.status === statusFilter;
     const matchesCategory =
       categoryFilter === 'All' || c.category === categoryFilter;
+    const matchesMedia =
+      !mediaOnly || (Array.isArray(c.attachments) && c.attachments.length > 0);
     const matchesSearch =
       searchQuery.trim() === '' ||
       c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.submittedBy?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.submittedBy?.email?.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesStatus && matchesCategory && matchesSearch;
+    return matchesStatus && matchesCategory && matchesMedia && matchesSearch;
   });
 
   const stats = {
@@ -328,18 +331,31 @@ const AdminDashboard = () => {
         <main className="lg:col-span-8 xl:col-span-8 space-y-4">
           {/* Search & Active Filters Bar */}
           <div className="p-3 sm:p-4 rounded-xl bg-[var(--surface-card)] border border-[var(--border-color)] space-y-3">
-            <div className="relative">
-              <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-2.5" strokeWidth={1.5} />
-              <input
-                id="admin-search-grievances"
-                name="search"
-                type="text"
-                placeholder="Search grievances"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-lg bg-[var(--page-bg)] border border-[var(--border-color)] text-xs sm:text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--focus-ring)] focus:ring-1 focus:ring-[var(--focus-ring)] transition-colors"
-                aria-label="Search student or issue"
-              />
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-2.5" strokeWidth={1.5} />
+                <input
+                  id="admin-search-grievances"
+                  name="search"
+                  type="text"
+                  placeholder="Search grievances"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 rounded-lg bg-[var(--page-bg)] border border-[var(--border-color)] text-xs sm:text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--focus-ring)] focus:ring-1 focus:ring-[var(--focus-ring)] transition-colors"
+                  aria-label="Search student or issue"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => setMediaOnly((prev) => !prev)}
+                className={`px-3 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer shrink-0 ${
+                  mediaOnly
+                    ? 'bg-[var(--action-primary)] text-[var(--action-primary-text)] border-[var(--action-primary)]'
+                    : 'bg-[var(--page-bg)] text-[var(--text-secondary)] border-[var(--border-color)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                With media ({complaints.filter((c) => c.attachments?.length > 0).length})
+              </button>
             </div>
 
             {/* Active Filter Indicators */}

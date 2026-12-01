@@ -125,12 +125,23 @@ router.post('/', protect, handleMediaUpload, async (req, res) => {
         try {
           const fileBuffer = fs.readFileSync(file.path);
           const storagePath = `complaints/${req.user.id}/${file.filename}`;
-          const { error: uploadError } = await supabase.storage
+          let { error: uploadError } = await supabase.storage
             .from('complaint-media')
             .upload(storagePath, fileBuffer, {
               contentType: file.mimetype,
               upsert: false,
             });
+
+          if (uploadError && /bucket|not found/i.test(uploadError.message || '')) {
+            await supabase.storage.createBucket('complaint-media', { public: true });
+            const retry = await supabase.storage
+              .from('complaint-media')
+              .upload(storagePath, fileBuffer, {
+                contentType: file.mimetype,
+                upsert: false,
+              });
+            uploadError = retry.error;
+          }
 
           if (!uploadError) {
             const { data: publicData } = supabase.storage
@@ -140,10 +151,22 @@ router.post('/', protect, handleMediaUpload, async (req, res) => {
               url = publicData.publicUrl;
               fs.unlink(file.path, () => {});
             }
+          } else if (process.env.VERCEL && file.size <= 4 * 1024 * 1024) {
+            url = `data:${file.mimetype};base64,${fileBuffer.toString('base64')}`;
+            fs.unlink(file.path, () => {});
           }
         } catch (storageErr) {
-          console.warn('Supabase storage upload skipped, using local upload path:', storageErr.message);
+          console.warn('Supabase storage upload skipped, using fallback path:', storageErr.message);
+          if (process.env.VERCEL && file.size <= 4 * 1024 * 1024 && fs.existsSync(file.path)) {
+            const fileBuffer = fs.readFileSync(file.path);
+            url = `data:${file.mimetype};base64,${fileBuffer.toString('base64')}`;
+            fs.unlink(file.path, () => {});
+          }
         }
+      } else if (process.env.VERCEL && file.size <= 4 * 1024 * 1024 && fs.existsSync(file.path)) {
+        const fileBuffer = fs.readFileSync(file.path);
+        url = `data:${file.mimetype};base64,${fileBuffer.toString('base64')}`;
+        fs.unlink(file.path, () => {});
       }
 
       attachments.push({
