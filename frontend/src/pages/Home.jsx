@@ -45,12 +45,12 @@ const Home = () => {
         <img
           src="/gndec_campus.jpg"
           alt="Guru Nanak Dev Engineering College Main Campus Building"
-          className="absolute inset-0 w-full h-full object-cover object-center brightness-105 contrast-105 dark:brightness-90 dark:contrast-100"
+          className="absolute inset-0 w-full h-full object-cover object-center brightness-105 contrast-105"
           loading="eager"
         />
-        {/* Lighter institutional scrim in light mode so the campus architecture reads clearly */}
-        <div className="absolute inset-0 bg-[#113D3A]/45 dark:bg-[#113D3A]/70" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#18181B]/25 via-[#18181B]/45 to-[#18181B]/60 dark:from-[#18181B]/45 dark:via-[#18181B]/55 dark:to-[#18181B]/75" />
+        {/* Institutional scrim so the campus architecture reads clearly in both light and dark mode */}
+        <div className="absolute inset-0 bg-[#113D3A]/45" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#18181B]/25 via-[#18181B]/45 to-[#18181B]/60" />
 
         <div className="relative z-10 max-w-3xl mx-auto px-6 py-16 text-center space-y-6">
           <div className="inline-flex items-center gap-2 text-xs font-medium text-white/90">
