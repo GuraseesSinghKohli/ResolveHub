@@ -122,7 +122,7 @@ VALUES
 ON CONFLICT (email) DO NOTHING;
 
 -- Initial Seed Complaints
-INSERT INTO public.complaints (id, title, description, category, status, submitted_by, resolution_note, upvotes, priority, created_at, updated_at)
+INSERT INTO public.complaints (id, title, description, category, status, submitted_by, resolution_note, attachments, upvotes, priority, created_at, updated_at)
 VALUES
     (
         'c0000000-0000-0000-0000-000000000001',
@@ -132,6 +132,7 @@ VALUES
         'Resolved',
         'a0000000-0000-0000-0000-000000000001',
         'Plumbing team inspected the overhead booster pump on Block B roof. Air blockage was cleared and pressure regulator replaced. Normal flow restored.',
+        '[]'::jsonb,
         '["a0000000-0000-0000-0000-000000000003","a0000000-0000-0000-0000-000000000004","a0000000-0000-0000-0000-000000000005"]'::jsonb,
         'High',
         '2026-07-17T09:15:00+05:30',
@@ -145,6 +146,7 @@ VALUES
         'In Progress',
         'a0000000-0000-0000-0000-000000000001',
         'Network admin dispatched a technician. Access Point AP-LIB-102 firmware was rebooted and frequency channels are being re-tuned to prevent interference.',
+        '[]'::jsonb,
         '["a0000000-0000-0000-0000-000000000003","a0000000-0000-0000-0000-000000000004","a0000000-0000-0000-0000-000000000005","a0000000-0000-0000-0000-000000000006","a0000000-0000-0000-0000-000000000007","a0000000-0000-0000-0000-000000000008"]'::jsonb,
         'Urgent',
         '2026-07-20T10:40:00+05:30',
@@ -158,6 +160,7 @@ VALUES
         'Pending',
         'a0000000-0000-0000-0000-000000000004',
         NULL,
+        '[{"url":"/demo_projector_lh204.jpg","type":"image","mimeType":"image/jpeg","name":"lh204_projector_issue.jpg","size":779497}]'::jsonb,
         '["a0000000-0000-0000-0000-000000000003","a0000000-0000-0000-0000-000000000005"]'::jsonb,
         'Normal',
         '2026-07-21T11:05:00+05:30',
@@ -171,6 +174,7 @@ VALUES
         'Pending',
         'a0000000-0000-0000-0000-000000000003',
         NULL,
+        '[]'::jsonb,
         '["a0000000-0000-0000-0000-000000000004","a0000000-0000-0000-0000-000000000005","a0000000-0000-0000-0000-000000000006","a0000000-0000-0000-0000-000000000007","a0000000-0000-0000-0000-000000000008"]'::jsonb,
         'High',
         '2026-07-22T08:30:00+05:30',
@@ -184,6 +188,7 @@ VALUES
         'Pending',
         'a0000000-0000-0000-0000-000000000005',
         NULL,
+        '[]'::jsonb,
         '["a0000000-0000-0000-0000-000000000003","a0000000-0000-0000-0000-000000000006","a0000000-0000-0000-0000-000000000007"]'::jsonb,
         'High',
         '2026-07-22T14:15:00+05:30',
@@ -197,6 +202,7 @@ VALUES
         'In Progress',
         'a0000000-0000-0000-0000-000000000006',
         'Examination branch confirmed scripts have been checked; marks tabulation is under final verification.',
+        '[]'::jsonb,
         '["a0000000-0000-0000-0000-000000000007"]'::jsonb,
         'Normal',
         '2026-07-19T16:20:00+05:30',
@@ -210,6 +216,7 @@ VALUES
         'Pending',
         'a0000000-0000-0000-0000-000000000007',
         NULL,
+        '[]'::jsonb,
         '["a0000000-0000-0000-0000-000000000003","a0000000-0000-0000-0000-000000000008"]'::jsonb,
         'Normal',
         '2026-07-23T12:10:00+05:30',

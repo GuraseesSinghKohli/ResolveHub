@@ -121,6 +121,15 @@ const initialComplaints = [
     status: 'Pending',
     submitted_by: 'a0000000-0000-0000-0000-000000000004',
     resolution_note: null,
+    attachments: [
+      {
+        url: '/demo_projector_lh204.jpg',
+        type: 'image',
+        mimeType: 'image/jpeg',
+        name: 'lh204_projector_issue.jpg',
+        size: 779497,
+      },
+    ],
     upvotes: [
       'a0000000-0000-0000-0000-000000000003',
       'a0000000-0000-0000-0000-000000000005',
