@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import multer from 'multer';
@@ -9,8 +10,14 @@ import { protect, admin } from '../middleware/authMiddleware.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const uploadsDir = path.resolve(__dirname, '../uploads');
-fs.mkdirSync(uploadsDir, { recursive: true });
+const uploadsDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'resolvehub-uploads')
+  : path.resolve(__dirname, '../uploads');
+try {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+} catch (err) {
+  console.warn('Could not create uploads directory:', err.message);
+}
 
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {

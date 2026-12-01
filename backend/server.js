@@ -1,5 +1,6 @@
 import path from 'path';
 import fs from 'fs';
+import os from 'os';
 import { fileURLToPath } from 'url';
 import express from 'express';
 import dotenv from 'dotenv';
@@ -21,8 +22,14 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const uploadsDir = path.resolve(__dirname, 'uploads');
-fs.mkdirSync(uploadsDir, { recursive: true });
+const uploadsDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'resolvehub-uploads')
+  : path.resolve(__dirname, 'uploads');
+try {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+} catch (err) {
+  console.warn('Could not create uploads directory:', err.message);
+}
 app.use('/api/uploads', express.static(uploadsDir));
 app.use('/uploads', express.static(uploadsDir));
 
