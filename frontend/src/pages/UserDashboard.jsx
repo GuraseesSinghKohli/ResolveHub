@@ -1,17 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import {
-  GraduationCap,
   Plus,
   Search,
-  Filter,
   CheckCircle2,
   Clock,
   AlertCircle,
   Layers,
-  Sparkles,
   FileText,
-  Building,
   RefreshCw,
   Upload,
   X,
@@ -20,10 +16,9 @@ import {
 } from 'lucide-react';
 import API from '../api/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { ComplaintCard, StatusBadge } from '../components/ComplaintCard.jsx';
+import { ComplaintCard } from '../components/ComplaintCard.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
-import { Card } from '../components/ui/Card.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
 import { EmptyState } from '../components/ui/EmptyState.jsx';
 
@@ -149,7 +144,7 @@ const UserDashboard = () => {
       });
 
       await API.post('/complaints', formData);
-      toast.success('Grievance logged successfully! Administration notified.');
+      toast.success('Grievance logged and routed to administration');
       setTitle('');
       setDescription('');
       setCategory(CATEGORIES[0]);
@@ -172,7 +167,7 @@ const UserDashboard = () => {
     setDeleting(true);
     try {
       await API.delete(`/complaints/${deleteModal.id}`);
-      toast.success('Grievance report removed.');
+      toast.success('Grievance report removed');
       setDeleteModal(null);
       fetchComplaints();
     } catch (error) {
@@ -229,14 +224,14 @@ const UserDashboard = () => {
         {/* Left Column: Vertical Sidebar / Control Center (Sticky) */}
         <aside className="lg:col-span-4 xl:col-span-4 space-y-5 lg:sticky lg:top-20">
           {/* User Profile & Quick Action Card */}
-          <div className="p-5 rounded-2xl bg-[var(--surface-card)] border border-[var(--border-color)] shadow-xs space-y-4">
+          <div className="p-5 rounded-xl bg-[var(--surface-card)] border border-[var(--border-color)] space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <h1 className="text-base font-bold text-[var(--text-primary)] truncate">
+                  <h1 className="text-base font-semibold text-[var(--text-primary)] truncate">
                     {userInfo?.name}
                   </h1>
-                  <Badge variant="primary" size="sm" dot>
+                  <Badge variant="primary" size="sm">
                     Student
                   </Badge>
                 </div>
@@ -254,85 +249,61 @@ const UserDashboard = () => {
                 className="p-2"
                 onClick={fetchComplaints}
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.5} />
               </Button>
             </div>
 
             <Button
               variant="primary"
               size="md"
-              className="w-full justify-center shadow-xs"
-              leftIcon={<Plus className="w-4 h-4" />}
+              className="w-full justify-center"
+              leftIcon={<Plus className="w-4 h-4" strokeWidth={1.5} />}
               onClick={() => setShowFormModal(true)}
             >
-              Submit New Grievance
+              Submit new grievance
             </Button>
           </div>
 
           {/* Combined Grievance Overview & Status Filter */}
-          <div className="p-5 rounded-2xl bg-[var(--surface-card)] border border-[var(--border-color)] shadow-xs space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-[var(--border-color)]">
-              <span className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider font-heading">
-                Grievance Overview
+          <div className="p-5 rounded-xl bg-[var(--surface-card)] border border-[var(--border-color)] space-y-3">
+            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border-color)]">
+              <span className="text-xs font-semibold text-[var(--text-primary)]">
+                Grievance overview
               </span>
-              <span className="text-[11px] font-mono text-[var(--text-muted)]">
-                {stats.resolved}/{stats.total} Resolved
+              <span className="text-[11px] font-mono text-[var(--text-muted)] tabular-nums">
+                {stats.resolved}/{stats.total} resolved
               </span>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               {[
                 {
                   id: 'All',
-                  title: 'Total Logged',
+                  title: 'Total logged',
                   subtitle: 'All submitted cases',
                   count: stats.total,
-                  icon: <Layers className="w-4 h-4 text-[var(--text-secondary)]" />,
-                  containerClass: 'bg-[var(--surface-secondary)]/60 border-[var(--border-color)]',
-                  activeRing: 'ring-2 ring-[var(--action-primary)] border-[var(--action-primary)]',
-                  iconBoxClass: 'bg-[var(--surface-card)] text-[var(--text-primary)] border border-[var(--border-color)]',
-                  titleClass: 'text-[var(--text-primary)]',
-                  subtitleClass: 'text-[var(--text-muted)]',
-                  countClass: 'text-[var(--text-primary)]',
+                  icon: <Layers className="w-4 h-4" strokeWidth={1.5} />,
                 },
                 {
                   id: 'Pending',
-                  title: 'Under Review',
+                  title: 'Under review',
                   subtitle: 'Awaiting admin review',
                   count: stats.pending,
-                  icon: <Clock className="w-4 h-4" />,
-                  containerClass: 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-200/60 dark:border-amber-800/40',
-                  activeRing: 'ring-2 ring-amber-500 border-amber-500',
-                  iconBoxClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
-                  titleClass: 'text-amber-900 dark:text-amber-300',
-                  subtitleClass: 'text-amber-700/80 dark:text-amber-400/70',
-                  countClass: 'text-amber-900 dark:text-amber-300',
+                  icon: <Clock className="w-4 h-4" strokeWidth={1.5} />,
                 },
                 {
                   id: 'In Progress',
-                  title: 'In Progress',
+                  title: 'In progress',
                   subtitle: 'Active redressal',
                   count: stats.progress,
-                  icon: <AlertCircle className="w-4 h-4" />,
-                  containerClass: 'bg-[#C4B5FD]/10 dark:bg-[#C4B5FD]/5 border-[#C4B5FD]/30',
-                  activeRing: 'ring-2 ring-[#8B5CF6] border-[#8B5CF6]',
-                  iconBoxClass: 'bg-[#C4B5FD]/20 text-[#6D28D9] dark:text-[#C4B5FD]',
-                  titleClass: 'text-[var(--text-primary)]',
-                  subtitleClass: 'text-[var(--text-muted)]',
-                  countClass: 'text-[var(--text-primary)]',
+                  icon: <AlertCircle className="w-4 h-4" strokeWidth={1.5} />,
                 },
                 {
                   id: 'Resolved',
                   title: 'Resolved',
                   subtitle: 'Confirmed & closed',
                   count: stats.resolved,
-                  icon: <CheckCircle2 className="w-4 h-4" />,
-                  containerClass: 'bg-[#7CE3C3]/10 dark:bg-[#7CE3C3]/5 border-[#7CE3C3]/30',
-                  activeRing: 'ring-2 ring-[#10B981] border-[#10B981]',
-                  iconBoxClass: 'bg-[#7CE3C3]/20 text-[#0A5C43] dark:text-[#7CE3C3]',
-                  titleClass: 'text-[#0A5C43] dark:text-[#7CE3C3]',
-                  subtitleClass: 'text-[var(--text-muted)]',
-                  countClass: 'text-[#0A5C43] dark:text-[#7CE3C3]',
+                  icon: <CheckCircle2 className="w-4 h-4" strokeWidth={1.5} />,
                 },
               ].map((item) => {
                 const isActive = filter === item.id;
@@ -341,27 +312,27 @@ const UserDashboard = () => {
                     key={item.id}
                     type="button"
                     onClick={() => setFilter(item.id)}
-                    className={`w-full p-3 rounded-xl border flex items-center justify-between text-left transition cursor-pointer ${
-                      item.containerClass
-                    } ${isActive ? `${item.activeRing} shadow-xs` : 'hover:opacity-90'}`}
+                    className={`w-full px-3 py-2.5 rounded-lg border flex items-center justify-between text-left transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-[var(--surface-secondary)] border-[var(--focus-ring)]'
+                        : 'bg-[var(--page-bg)] border-[var(--border-color)] hover:bg-[var(--surface-secondary)]/60'
+                    }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center shadow-2xs ${item.iconBoxClass}`}>
+                      <div className="w-7 h-7 rounded-md bg-[var(--surface-card)] text-[var(--text-secondary)] flex items-center justify-center border border-[var(--border-color)]">
                         {item.icon}
                       </div>
                       <div>
-                        <div className={`text-xs font-semibold flex items-center gap-1.5 ${item.titleClass}`}>
+                        <div className="text-xs font-medium text-[var(--text-primary)] flex items-center gap-1.5">
                           <span>{item.title}</span>
                           {isActive && (
-                            <span className="text-[9px] font-mono uppercase px-1.5 py-0.2 rounded bg-black/10 dark:bg-white/15">
-                              Active
-                            </span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#115E59] dark:bg-[#2DD4BF]" />
                           )}
                         </div>
-                        <div className={`text-[10px] ${item.subtitleClass}`}>{item.subtitle}</div>
+                        <div className="text-[11px] text-[var(--text-muted)]">{item.subtitle}</div>
                       </div>
                     </div>
-                    <span className={`text-lg font-extrabold font-heading tabular-nums ${item.countClass}`}>
+                    <span className="text-base font-semibold text-[var(--text-primary)] tabular-nums">
                       {item.count}
                     </span>
                   </button>
@@ -372,15 +343,15 @@ const UserDashboard = () => {
             {/* Resolution Progress Bar */}
             {stats.total > 0 && (
               <div className="pt-2">
-                <div className="flex items-center justify-between text-[11px] mb-1.5">
-                  <span className="text-[var(--text-secondary)] font-medium">Resolution Rate</span>
-                  <span className="font-mono font-bold text-[var(--text-primary)]">
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="text-[var(--text-secondary)]">Resolution rate</span>
+                  <span className="font-mono font-medium text-[var(--text-primary)] tabular-nums">
                     {resolutionRate}%
                   </span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-[var(--surface-secondary)] overflow-hidden">
+                <div className="w-full h-1.5 rounded-full bg-[var(--surface-secondary)] overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-[#7CE3C3] transition-all duration-500"
+                    className="h-full rounded-full bg-[#115E59] dark:bg-[#2DD4BF] transition-[width] duration-300"
                     style={{ width: `${resolutionRate}%` }}
                   />
                 </div>
@@ -392,43 +363,43 @@ const UserDashboard = () => {
         {/* Right Column: Main Grievance Feed Workspace */}
         <main className="lg:col-span-8 xl:col-span-8 space-y-4">
           {/* Search & Active Filters Bar */}
-          <div className="p-3 sm:p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--border-color)] shadow-xs space-y-3">
+          <div className="p-3 sm:p-4 rounded-xl bg-[var(--surface-card)] border border-[var(--border-color)] space-y-3">
             <div className="flex flex-col sm:flex-row gap-2.5">
               <div className="relative flex-1">
-                <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-3" />
+                <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-2.5" strokeWidth={1.5} />
                 <input
                   id="student-search-grievances"
                   name="search"
                   type="text"
-                  placeholder="Search by title, category, description, or keyword..."
+                  placeholder="Search grievances"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 rounded-xl bg-[var(--surface-secondary)]/50 border border-[var(--border-color)] text-xs sm:text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--action-primary)] focus:ring-2 focus:ring-[var(--action-primary)]/20 transition"
+                  className="w-full pl-10 pr-4 py-2 rounded-lg bg-[var(--page-bg)] border border-[var(--border-color)] text-xs sm:text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--focus-ring)] focus:ring-1 focus:ring-[var(--focus-ring)] transition-colors"
                   aria-label="Search grievances"
                 />
               </div>
-              <div className="inline-flex rounded-xl bg-[var(--surface-secondary)]/60 p-1 border border-[var(--border-color)] shrink-0">
+              <div className="inline-flex rounded-lg bg-[var(--page-bg)] p-1 border border-[var(--border-color)] shrink-0">
                 <button
                   type="button"
                   onClick={() => setScopeFilter('all')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                     scopeFilter === 'all'
                       ? 'bg-[var(--surface-card)] text-[var(--text-primary)] shadow-2xs'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  All Campus
+                  All campus
                 </button>
                 <button
                   type="button"
                   onClick={() => setScopeFilter('mine')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                     scopeFilter === 'mine'
                       ? 'bg-[var(--surface-card)] text-[var(--text-primary)] shadow-2xs'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  My Submissions
+                  My submissions
                 </button>
               </div>
             </div>

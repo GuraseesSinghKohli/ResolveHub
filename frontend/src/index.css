@@ -1,67 +1,66 @@
-/* impeccable-disable-next-line overused-font -- user confirmed: explicitly requested Inter paired with Plus Jakarta Sans */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-heading: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-heading: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @variant dark (&:where(.dark, .dark *));
 
 /* =====================================================================
-   ResolveHub Theme: Charcoal × Mint × Soft Lilac Design System
+   ResolveHub Theme: Warm Paper, Graphite Ink & Institutional Emerald
    ===================================================================== */
 
 /* Light Mode */
 :root,
 [data-theme="student"],
 [data-theme="admin"] {
-  --primary-charcoal: #20242B;
-  --mint-accent: #7CE3C3;
-  --soft-lilac: #C4B5FD;
+  --primary-charcoal: #18181B;
+  --mint-accent: #115E59;
+  --soft-lilac: #52525B;
 
-  --page-bg: #F6F7F5;
+  --page-bg: #F7F6F3;
   --surface-card: #FFFFFF;
-  --surface-secondary: #EDF4F0;
-  --text-primary: #20242B;
-  --text-secondary: #525866;
-  --text-muted: #7E8695;
-  --border-color: #E5E8E7;
-  --border-subtle: #EEF1EF;
+  --surface-secondary: #EFECE6;
+  --text-primary: #18181B;
+  --text-secondary: #52525B;
+  --text-muted: #71717A;
+  --border-color: rgba(24, 24, 27, 0.1);
+  --border-subtle: rgba(24, 24, 27, 0.06);
 
-  /* Primary Action: Mint Accent with high-contrast Charcoal text */
-  --action-primary: #7CE3C3;
-  --action-primary-text: #20242B;
-  --action-primary-hover: #67D9B6;
-  --action-primary-active: #53CCA7;
+  /* Primary Action: Institutional Deep Teal with high-contrast white text */
+  --action-primary: #115E59;
+  --action-primary-text: #FFFFFF;
+  --action-primary-hover: #0F514D;
+  --action-primary-active: #0D4440;
 
-  /* Navigation: Primary Charcoal */
-  --nav-bg: #20242B;
-  --nav-border: #2C333D;
-  --nav-text: #F6F7F5;
-  --nav-text-secondary: #9AA0AE;
-  --nav-hover: #2B333E;
-  --nav-active-bg: #7CE3C3;
-  --nav-active-text: #20242B;
+  /* Navigation: Graphite Ink */
+  --nav-bg: #18181B;
+  --nav-border: rgba(244, 244, 245, 0.1);
+  --nav-text: #F7F6F3;
+  --nav-text-secondary: #A1A1AA;
+  --nav-hover: #27272A;
+  --nav-active-bg: #27272A;
+  --nav-active-text: #F7F6F3;
 
-  --nav-selected-bg: #EDF4F0;
-  --nav-selected-text: #20242B;
-  --nav-selected-border: #7CE3C3;
-  --focus-ring: #7CE3C3;
+  --nav-selected-bg: #EFECE6;
+  --nav-selected-text: #18181B;
+  --nav-selected-border: #115E59;
+  --focus-ring: #115E59;
 
-  /* Secondary Accents: Soft Lilac & Mint */
-  --accent-mint: #7CE3C3;
-  --accent-lilac: #C4B5FD;
-  --accent-tint: #EDF4F0;
-  --accent-badge-bg: #F3EEFF;
-  --accent-badge-text: #5B21B6;
-  --accent-badge-border: #C4B5FD;
+  /* Quiet Accent Tokens */
+  --accent-mint: #115E59;
+  --accent-lilac: #52525B;
+  --accent-tint: #EFECE6;
+  --accent-badge-bg: #F4F4F5;
+  --accent-badge-text: #27272A;
+  --accent-badge-border: rgba(24, 24, 27, 0.12);
 
-  /* Card depth tokens */
-  --card-shadow: 0 1px 3px 0 rgba(32, 36, 43, 0.04), 0 1px 2px -1px rgba(32, 36, 43, 0.03);
-  --card-shadow-hover: 0 6px 18px -2px rgba(32, 36, 43, 0.08), 0 2px 6px -2px rgba(32, 36, 43, 0.04);
+  /* Card depth tokens: neutral hairlines & soft shadow */
+  --card-shadow: 0 1px 2px 0 rgba(24, 24, 27, 0.04);
+  --card-shadow-hover: 0 2px 6px -1px rgba(24, 24, 27, 0.06);
 
   /* Legacy aliases */
   --surface: var(--page-bg);
@@ -81,46 +80,49 @@ html.dark [data-theme="student"],
 html.dark [data-theme="admin"],
 html.dark[data-theme="student"],
 html.dark[data-theme="admin"] {
-  --primary-charcoal: #20242B;
-  --mint-accent: #7CE3C3;
-  --soft-lilac: #C4B5FD;
+  --primary-charcoal: #18181B;
+  --mint-accent: #2DD4BF;
+  --soft-lilac: #A1A1AA;
 
-  --page-bg: #13161C;
-  --surface-card: #1B2027;
-  --surface-secondary: #242A34;
-  --text-primary: #F6F7F5;
-  --text-secondary: #9AA0AE;
-  --text-muted: #6E7687;
-  --border-color: #2A303C;
-  --border-subtle: #1F242D;
+  --page-bg: #121316;
+  --surface-card: #191B20;
+  --surface-secondary: #22252C;
+  --text-primary: #F4F4F5;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+  --border-color: rgba(244, 244, 245, 0.09);
+  --border-subtle: rgba(244, 244, 245, 0.05);
 
-  /* Primary Action: Mint Accent with high-contrast Dark Charcoal text */
-  --action-primary: #7CE3C3;
-  --action-primary-text: #13161C;
-  --action-primary-hover: #90EBD0;
-  --action-primary-active: #66D5B3;
+  /* Primary Action: Off-white from ramp with dark text */
+  --action-primary: #F4F4F5;
+  --action-primary-text: #121316;
+  --action-primary-hover: #E4E4E7;
+  --action-primary-active: #D4D4D8;
 
-  /* Navigation: Deep Charcoal */
-  --nav-bg: #161A20;
-  --nav-border: #242B35;
-  --nav-text: #F6F7F5;
-  --nav-text-secondary: #9AA0AE;
-  --nav-hover: #222933;
-  --nav-active-bg: #7CE3C3;
-  --nav-active-text: #13161C;
+  /* Navigation: Deep Graphite */
+  --nav-bg: #15171B;
+  --nav-border: rgba(244, 244, 245, 0.09);
+  --nav-text: #F4F4F5;
+  --nav-text-secondary: #A1A1AA;
+  --nav-hover: #22252C;
+  --nav-active-bg: #22252C;
+  --nav-active-text: #F4F4F5;
 
-  --nav-selected-bg: #242A34;
-  --nav-selected-text: #F6F7F5;
-  --nav-selected-border: #7CE3C3;
-  --focus-ring: #7CE3C3;
+  --nav-selected-bg: #22252C;
+  --nav-selected-text: #F4F4F5;
+  --nav-selected-border: #2DD4BF;
+  --focus-ring: #2DD4BF;
 
-  /* Secondary Accents: Soft Lilac & Mint */
-  --accent-mint: #7CE3C3;
-  --accent-lilac: #C4B5FD;
-  --accent-tint: #192320;
-  --accent-badge-bg: rgba(196, 181, 253, 0.12);
-  --accent-badge-text: #C4B5FD;
-  --accent-badge-border: rgba(196, 181, 253, 0.35);
+  /* Quiet Accent Tokens */
+  --accent-mint: #2DD4BF;
+  --accent-lilac: #A1A1AA;
+  --accent-tint: #1B2422;
+  --accent-badge-bg: #22252C;
+  --accent-badge-text: #E4E4E7;
+  --accent-badge-border: rgba(244, 244, 245, 0.12);
+
+  --card-shadow: none;
+  --card-shadow-hover: none;
 
   /* Legacy aliases */
   --surface: var(--page-bg);

@@ -2,25 +2,25 @@ import React from 'react';
 
 const variantStyles = {
   default: 'bg-[var(--surface-secondary)] text-[var(--text-secondary)] border-[var(--border-color)]',
-  primary: 'bg-[var(--accent-badge-bg)] text-[var(--accent-badge-text)] border-[var(--accent-badge-border)]',
-  success: 'bg-[#EAFBF5] text-[#0A5C43] border-[#7CE3C3]/60 dark:bg-[#7CE3C3]/15 dark:text-[#7CE3C3] dark:border-[#7CE3C3]/30',
-  warning: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60',
-  danger: 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60',
+  primary: 'bg-[#115E59]/10 text-[#115E59] border-[#115E59]/20 dark:bg-[#2DD4BF]/12 dark:text-[#2DD4BF] dark:border-[#2DD4BF]/25',
+  success: 'bg-emerald-500/10 text-emerald-800 border-emerald-500/20 dark:bg-emerald-400/12 dark:text-emerald-300 dark:border-emerald-400/25',
+  warning: 'bg-amber-500/10 text-amber-800 border-amber-500/20 dark:bg-amber-400/12 dark:text-amber-300 dark:border-amber-400/25',
+  danger: 'bg-rose-500/10 text-rose-800 border-rose-500/20 dark:bg-rose-400/12 dark:text-rose-300 dark:border-rose-400/25',
   info: 'bg-[var(--surface-secondary)] text-[var(--text-primary)] border-[var(--border-color)]',
 };
 
 const dotStyles = {
   default: 'bg-[var(--text-muted)]',
-  primary: 'bg-[var(--accent-lilac)]',
-  success: 'bg-[#0A5C43] dark:bg-[#7CE3C3]',
+  primary: 'bg-[#115E59] dark:bg-[#2DD4BF]',
+  success: 'bg-emerald-700 dark:bg-emerald-400',
   warning: 'bg-amber-600 dark:bg-amber-400',
   danger: 'bg-rose-600 dark:bg-rose-400',
   info: 'bg-[var(--action-primary)]',
 };
 
 const sizeStyles = {
-  sm: 'text-[11px] px-2 py-0.5 rounded-full gap-1',
-  md: 'text-xs px-2.5 py-1 rounded-full gap-1.5',
+  sm: 'text-[11px] px-2 py-0.5 rounded-md gap-1.5',
+  md: 'text-xs px-2.5 py-1 rounded-md gap-1.5',
 };
 
 export const Badge = ({
@@ -34,7 +34,7 @@ export const Badge = ({
 }) => {
   return (
     <span
-      className={`inline-flex items-center font-medium border leading-none shrink-0 tracking-wide select-none ${
+      className={`inline-flex items-center font-medium border leading-none shrink-0 select-none ${
         variantStyles[variant] || variantStyles.default
       } ${sizeStyles[size] || sizeStyles.sm} ${className}`}
       {...props}

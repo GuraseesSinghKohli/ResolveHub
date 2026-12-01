@@ -22,10 +22,8 @@ export const Card = ({
 
   return (
     <div
-      className={`bg-[var(--surface-card)] text-[var(--text-primary)] rounded-2xl border border-[var(--border-color)] shadow-xs transition-all duration-200 ${
-        hover
-          ? 'hover:border-[var(--border-color)]/80 hover:shadow-sm hover:-translate-y-0.5'
-          : ''
+      className={`bg-[var(--surface-card)] text-[var(--text-primary)] rounded-xl border border-[var(--border-color)] transition-colors duration-150 ${
+        hover ? 'hover:border-[var(--text-muted)]/35' : ''
       } ${className}`}
       {...props}
     >
@@ -33,7 +31,7 @@ export const Card = ({
         <div className="px-5 py-4 border-b border-[var(--border-color)]">
           {header}
           {title && (
-            <h3 className="text-base font-semibold leading-none tracking-tight text-[var(--text-primary)]">
+            <h3 className="text-base font-medium leading-snug text-[var(--text-primary)]">
               {title}
             </h3>
           )}

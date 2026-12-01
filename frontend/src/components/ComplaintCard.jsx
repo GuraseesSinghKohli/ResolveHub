@@ -6,8 +6,6 @@ import {
   CheckCircle2,
   Trash2,
   Edit3,
-  Calendar,
-  AlertCircle,
   Paperclip,
   Image as ImageIcon,
   Film,
@@ -105,10 +103,10 @@ const ComplaintCard = ({
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-[var(--border-color)]">
         <div>
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[var(--surface-secondary)] text-[var(--text-muted)] border border-[var(--border-color)]">
+            <span className="font-mono text-[11px] font-medium px-2 py-0.5 rounded-md bg-[var(--surface-secondary)] text-[var(--text-muted)] border border-[var(--border-color)]">
               #{complaint._id ? complaint._id.slice(-6).toUpperCase() : 'TKT'}
             </span>
-            <h3 className="text-base font-bold text-[var(--text-primary)] tracking-tight">
+            <h3 className="text-base font-semibold text-[var(--text-primary)]">
               {complaint.title}
             </h3>
           </div>
@@ -176,13 +174,13 @@ const ComplaintCard = ({
                     <button
                       type="button"
                       onClick={() => setPreviewAttachment({ ...att, src })}
-                      className="block w-full h-32 overflow-hidden cursor-pointer group focus:outline-none"
+                      className="block w-full h-32 overflow-hidden cursor-pointer focus:outline-none"
                       title={att.name || 'View photo'}
                     >
                       <img
                         src={src}
                         alt={att.name || `Attachment ${idx + 1}`}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                        className="w-full h-full object-cover hover:opacity-90 transition-opacity duration-150"
                       />
                     </button>
                   )}
@@ -214,14 +212,12 @@ const ComplaintCard = ({
 
       {/* Resolution Note if present */}
       {complaint.resolutionNote && (
-        <div className="mt-4 p-4 rounded-xl bg-gradient-to-r from-[#7CE3C3]/10 via-[#7CE3C3]/5 to-transparent border border-[#7CE3C3]/30 text-xs sm:text-sm text-[var(--text-primary)] flex items-start gap-3">
-          <div className="w-6 h-6 rounded-full bg-[#7CE3C3]/20 flex items-center justify-center shrink-0 mt-0.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#0A5C43] dark:text-[#7CE3C3]" />
-          </div>
-          <div className="space-y-0.5">
-            <div className="font-semibold text-[var(--text-primary)] flex items-center gap-2">
-              <span>Verified Resolution</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#7CE3C3]/20 text-[#0A5C43] dark:text-[#7CE3C3]">Official</span>
+        <div className="mt-4 p-4 rounded-xl bg-[#115E59]/[0.04] dark:bg-[#2DD4BF]/[0.05] border border-[#115E59]/25 dark:border-[#2DD4BF]/25 text-xs sm:text-sm text-[var(--text-primary)] flex items-start gap-3">
+          <CheckCircle2 className="w-4 h-4 text-[#115E59] dark:text-[#2DD4BF] shrink-0 mt-0.5" strokeWidth={1.5} />
+          <div className="space-y-1">
+            <div className="font-medium text-[var(--text-primary)] flex items-center gap-2">
+              <span>Verified resolution</span>
+              <span className="text-[11px] font-mono text-[var(--text-muted)]">Official</span>
             </div>
             <p className="leading-relaxed text-[var(--text-secondary)]">{complaint.resolutionNote}</p>
           </div>
@@ -309,9 +305,9 @@ const ComplaintCard = ({
             <Button
               size="sm"
               variant="ghost"
-              leftIcon={<Trash2 className="w-3.5 h-3.5 text-rose-500" />}
+              leftIcon={<Trash2 className="w-4 h-4" strokeWidth={1.5} />}
               onClick={() => onDelete(complaint._id, complaint.title)}
-              className="hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20"
+              className="text-[var(--text-secondary)] hover:text-rose-700 hover:bg-rose-500/10 dark:hover:text-rose-300"
             >
               Delete
             </Button>
