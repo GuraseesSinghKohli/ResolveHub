@@ -727,34 +727,17 @@ export const dbService = {
             .from('complaints')
             .update({ upvotes: nextUpvotes, priority: nextPriority })
             .eq('id', id)
-            .select(`
-              id,
-              title,
-              description,
-              category,
-              status,
-              resolution_note,
-              attachments,
-              upvotes,
-              priority,
-              created_at,
-              updated_at,
-              submitted_by,
-              users:submitted_by (
-                id,
-                name,
-                email
-              ),
-              status_history (
-                status,
-                changed_at,
-                note
-              )
-            `)
+            .select('id, upvotes, priority')
             .single();
 
           if (!updateError && updated) {
-            return formatComplaint(updated, updated.users, updated.status_history);
+            return {
+              _id: updated.id,
+              id: updated.id,
+              upvotes: Array.isArray(updated.upvotes) ? updated.upvotes : nextUpvotes,
+              upvoteCount: Array.isArray(updated.upvotes) ? updated.upvotes.length : nextUpvotes.length,
+              priority: updated.priority || nextPriority,
+            };
           }
         }
       } catch (err) {

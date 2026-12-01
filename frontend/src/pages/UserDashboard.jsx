@@ -177,13 +177,50 @@ const UserDashboard = () => {
     }
   };
 
+  const computeClientPriority = (count) => {
+    if (count >= 6) return 'Urgent';
+    if (count >= 3) return 'High';
+    return 'Normal';
+  };
+
   const handleUpvote = async (complaintId) => {
+    if (!currentUserId) return;
+    const previousComplaints = complaints;
+
+    // Optimistic update for instant feedback
+    setComplaints((prev) =>
+      prev.map((item) => {
+        if ((item._id || item.id) !== complaintId) return item;
+        const currentUpvotes = Array.isArray(item.upvotes) ? item.upvotes : [];
+        const hasUpvoted = currentUpvotes.includes(currentUserId);
+        const nextUpvotes = hasUpvoted
+          ? currentUpvotes.filter((uid) => uid !== currentUserId)
+          : [...currentUpvotes, currentUserId];
+        return {
+          ...item,
+          upvotes: nextUpvotes,
+          upvoteCount: nextUpvotes.length,
+          priority: computeClientPriority(nextUpvotes.length),
+        };
+      })
+    );
+
     try {
       const { data: updated } = await API.post(`/complaints/${complaintId}/upvote`);
       setComplaints((prev) =>
-        prev.map((item) => (item._id === updated._id || item.id === updated.id ? updated : item))
+        prev.map((item) =>
+          (item._id || item.id) === complaintId
+            ? {
+                ...item,
+                upvotes: updated.upvotes,
+                upvoteCount: updated.upvoteCount,
+                priority: updated.priority,
+              }
+            : item
+        )
       );
     } catch (error) {
+      setComplaints(previousComplaints);
       toast.error(error.response?.data?.message || 'Failed to update upvote');
     }
   };
