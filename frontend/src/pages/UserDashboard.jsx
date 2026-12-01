@@ -320,6 +320,12 @@ const UserDashboard = () => {
                   subtitle: 'All submitted cases',
                   count: stats.total,
                   icon: <Layers className="w-4 h-4" strokeWidth={1.5} />,
+                  idleClass: 'bg-[var(--page-bg)] border-[var(--border-color)] hover:bg-[var(--surface-secondary)]/60',
+                  activeClass: 'bg-[var(--surface-secondary)] border-[var(--text-primary)]/40',
+                  iconClass: 'bg-[var(--surface-card)] text-[var(--text-secondary)] border-[var(--border-color)]',
+                  titleClass: 'text-[var(--text-primary)]',
+                  countClass: 'text-[var(--text-primary)]',
+                  dotClass: 'bg-[var(--text-primary)]',
                 },
                 {
                   id: 'Pending',
@@ -327,6 +333,12 @@ const UserDashboard = () => {
                   subtitle: 'Awaiting admin review',
                   count: stats.pending,
                   icon: <Clock className="w-4 h-4" strokeWidth={1.5} />,
+                  idleClass: 'bg-amber-500/[0.05] border-amber-500/20 hover:bg-amber-500/[0.09]',
+                  activeClass: 'bg-amber-500/[0.11] border-amber-600/50 dark:border-amber-400/50',
+                  iconClass: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/25',
+                  titleClass: 'text-amber-900 dark:text-amber-200',
+                  countClass: 'text-amber-800 dark:text-amber-300',
+                  dotClass: 'bg-amber-600 dark:bg-amber-400',
                 },
                 {
                   id: 'In Progress',
@@ -334,6 +346,12 @@ const UserDashboard = () => {
                   subtitle: 'Active redressal',
                   count: stats.progress,
                   icon: <AlertCircle className="w-4 h-4" strokeWidth={1.5} />,
+                  idleClass: 'bg-sky-500/[0.05] border-sky-500/20 hover:bg-sky-500/[0.09]',
+                  activeClass: 'bg-sky-500/[0.11] border-sky-600/50 dark:border-sky-400/50',
+                  iconClass: 'bg-sky-500/15 text-sky-800 dark:text-sky-300 border-sky-500/25',
+                  titleClass: 'text-sky-900 dark:text-sky-200',
+                  countClass: 'text-sky-800 dark:text-sky-300',
+                  dotClass: 'bg-sky-600 dark:bg-sky-400',
                 },
                 {
                   id: 'Resolved',
@@ -341,6 +359,12 @@ const UserDashboard = () => {
                   subtitle: 'Confirmed & closed',
                   count: stats.resolved,
                   icon: <CheckCircle2 className="w-4 h-4" strokeWidth={1.5} />,
+                  idleClass: 'bg-emerald-500/[0.05] border-emerald-500/20 hover:bg-emerald-500/[0.09]',
+                  activeClass: 'bg-emerald-500/[0.11] border-emerald-600/50 dark:border-emerald-400/50',
+                  iconClass: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/25',
+                  titleClass: 'text-emerald-900 dark:text-emerald-200',
+                  countClass: 'text-emerald-800 dark:text-emerald-300',
+                  dotClass: 'bg-emerald-600 dark:bg-emerald-400',
                 },
               ].map((item) => {
                 const isActive = filter === item.id;
@@ -350,26 +374,24 @@ const UserDashboard = () => {
                     type="button"
                     onClick={() => setFilter(item.id)}
                     className={`w-full px-3 py-2.5 rounded-lg border flex items-center justify-between text-left transition-colors cursor-pointer ${
-                      isActive
-                        ? 'bg-[var(--surface-secondary)] border-[var(--focus-ring)]'
-                        : 'bg-[var(--page-bg)] border-[var(--border-color)] hover:bg-[var(--surface-secondary)]/60'
+                      isActive ? item.activeClass : item.idleClass
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-md bg-[var(--surface-card)] text-[var(--text-secondary)] flex items-center justify-center border border-[var(--border-color)]">
+                      <div className={`w-7 h-7 rounded-md flex items-center justify-center border ${item.iconClass}`}>
                         {item.icon}
                       </div>
                       <div>
-                        <div className="text-xs font-medium text-[var(--text-primary)] flex items-center gap-1.5">
+                        <div className={`text-xs font-medium flex items-center gap-1.5 ${item.titleClass}`}>
                           <span>{item.title}</span>
                           {isActive && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#115E59] dark:bg-[#2DD4BF]" />
+                            <span className={`w-1.5 h-1.5 rounded-full ${item.dotClass}`} />
                           )}
                         </div>
                         <div className="text-[11px] text-[var(--text-muted)]">{item.subtitle}</div>
                       </div>
                     </div>
-                    <span className="text-base font-semibold text-[var(--text-primary)] tabular-nums">
+                    <span className={`text-base font-semibold tabular-nums ${item.countClass}`}>
                       {item.count}
                     </span>
                   </button>
