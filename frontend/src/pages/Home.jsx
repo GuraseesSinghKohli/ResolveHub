@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   ShieldCheck,
@@ -12,20 +12,8 @@ import { Button } from '../components/ui/Button.jsx';
 import { Card } from '../components/ui/Card.jsx';
 import { StatusBadge } from '../components/ComplaintCard.jsx';
 
-const CAMPUS_PHOTOS = [
-  {
-    src: '/gndec_campus.jpg',
-    alt: 'Guru Nanak Dev Engineering College Main Campus Building',
-  },
-  {
-    src: '/gndec1.jpeg',
-    alt: 'Guru Nanak Dev Engineering College Campus View',
-  },
-];
-
 const Home = () => {
   const { userInfo } = useAuth();
-  const [activePhoto, setActivePhoto] = useState(0);
 
   const features = [
     {
@@ -55,14 +43,14 @@ const Home = () => {
       {/* Full-Bleed Campus Hero */}
       <section className="relative w-screen left-1/2 -translate-x-1/2 min-h-[500px] sm:min-h-[560px] flex items-center justify-center overflow-hidden border-b border-[var(--border-color)]">
         <img
-          src={CAMPUS_PHOTOS[activePhoto].src}
-          alt={CAMPUS_PHOTOS[activePhoto].alt}
-          className="absolute inset-0 w-full h-full object-cover object-center"
+          src="/gndec_campus.jpg"
+          alt="Guru Nanak Dev Engineering College Main Campus Building"
+          className="absolute inset-0 w-full h-full object-cover object-center brightness-105 contrast-105 dark:brightness-90 dark:contrast-100"
           loading="eager"
         />
-        {/* Institutional Teal + Graphite Scrim */}
-        <div className="absolute inset-0 bg-[#113D3A]/75" />
-        <div className="absolute inset-0 bg-[#18181B]/35" />
+        {/* Lighter institutional scrim in light mode so the campus architecture reads clearly */}
+        <div className="absolute inset-0 bg-[#113D3A]/45 dark:bg-[#113D3A]/70" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#18181B]/25 via-[#18181B]/45 to-[#18181B]/60 dark:from-[#18181B]/45 dark:via-[#18181B]/55 dark:to-[#18181B]/75" />
 
         <div className="relative z-10 max-w-3xl mx-auto px-6 py-16 text-center space-y-6">
           <div className="inline-flex items-center gap-2 text-xs font-medium text-white/90">
@@ -108,21 +96,6 @@ const Home = () => {
                 </Button>
               </Link>
             )}
-          </div>
-
-          {/* Campus Photo Switcher Dots */}
-          <div className="pt-4 flex items-center justify-center gap-2">
-            {CAMPUS_PHOTOS.map((photo, idx) => (
-              <button
-                key={photo.src}
-                type="button"
-                onClick={() => setActivePhoto(idx)}
-                aria-label={`Show campus photo ${idx + 1}`}
-                className={`h-1.5 rounded-full transition-[width,background-color] cursor-pointer ${
-                  activePhoto === idx ? 'w-6 bg-[#2DD4BF]' : 'w-2 bg-white/45 hover:bg-white/70'
-                }`}
-              />
-            ))}
           </div>
         </div>
       </section>
